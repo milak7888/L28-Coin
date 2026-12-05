@@ -5,6 +5,7 @@ import json
 import socket
 import subprocess
 import sys
+import time
 from copy import deepcopy
 from pathlib import Path
 
@@ -897,7 +898,20 @@ def test_existing_http_service_still_purchases_and_source_has_no_secrets():
             imports.add(node.module.split(".")[0])
     assert "private_bytes" not in source
     assert "from_private_bytes" not in source
-    assert "environ" not in source
+    # The sanitized private route reads one operator-supplied IPv4 pin.
+    # Keep the original guard on every other environment access.
+    lookup = '    value = os.environ.get(variable, "")'
+    assert source.count(lookup) == 1
+    assert "environ" not in source.replace(lookup, "")
+    assert "getenv" not in source
+    reader = next(node for node in tree.body if isinstance(node, ast.FunctionDef)
+                  and node.name == "_enrolled_shared_ipv4")
+    assert lookup in ast.get_source_segment(source, reader)
+    uses = [node for node in ast.walk(tree) if isinstance(node, ast.Name)
+            and node.id == "_enrolled_shared_ipv4"]
+    calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call) and node.func in uses]
+    assert len(uses) == len(calls) == 1
+    assert ast.unparse(calls[0]) == "_enrolled_shared_ipv4('L28_PRIVATE_ORIGIN_IPV4')"
     assert "def validate_transaction" not in source
     assert "def add_transaction" not in source
     assert "requests" not in imports
@@ -1091,8 +1105,11 @@ def test_partial_provider_startup_cannot_bypass_deadline_and_is_cleaned(monkeypa
 
     monkeypatch.setattr(demo.subprocess, 'Popen', spawn)
     monkeypatch.setattr(demo, 'SESSION_DEADLINE_SECONDS', 5.3)
-    with pytest.raises(demo.PublicTestnetError, match='provider_start_timeout'):
+    # Both the startup selector and the outer watchdog observe the same deadline.
+    started = time.monotonic()
+    with pytest.raises(demo.PublicTestnetError, match='^(provider_start_timeout|invocation_timeout)$'):
         demo.execute_local_release_example(SUMMARY_INPUT, service_id=SUMMARY_ID)
+    assert time.monotonic() - started < demo.SESSION_DEADLINE_SECONDS
     assert processes[0].poll() is not None
     assert processes[0].stdout.closed and processes[0].stderr.closed
 

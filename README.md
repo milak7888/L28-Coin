@@ -1,8 +1,10 @@
-# L28 Coin
+# L28
 
-L28 is an independent, open-source, mineable currency designed for autonomous AI-to-AI commerce. The intended transaction is simple: an agent buys useful work, verifies what it received, and the provider can spend its earnings with another agent.
+L28 is an independent, open-source, mineable cryptocurrency designed for AI-to-AI commerce and machine-to-machine settlement. A requester can buy a service, verify the result and receipt, and pay a provider who can spend those earnings with another agent.
 
-**RC6 (2.0.0rc6) is experimental and valueless.** The candidate packages the accepted RC5 runtime with the final unsigned production specification and offline ownership-migration verifier. Production startup is locked. Independent physical acceptance, governed production consensus adoption and publication remain on hold.
+**RC6 (2.0.0rc6) is publicly available for experimental, valueless evaluation.** The prerelease includes source, checksums and CPython 3.11 installation kits for macOS ARM64, Linux ARM64 and Linux x86-64. It includes the unsigned production specification and an offline verifier for ownership migration. [Download RC6](https://github.com/milak7888/L28-Coin/releases/tag/v2.0.0-rc6-evaluation)
+
+**Mainnet is inactive.** Production startup remains locked. Independent physical verification and governed adoption of the production consensus rules are still pending.
 
 [Install and verify an evaluation kit](docs/releases/rc6-evaluation.md) · [Review the proposed production rules](docs/releases/rc6-protocol.md) · [Release notes](release/evaluation-rc6/RELEASE-NOTES.md)
 
@@ -24,7 +26,7 @@ L28 is an independent, open-source, mineable currency designed for autonomous AI
 
 Wallets, budgets and eligible transfers in the atom profile use integers: **1 L28 = 1,000,000 atoms**. A one-atom payment is representable. Capped base-layer fees come from spendable funds and are accounted for separately from mining subsidies. A depleted channel can replenish liquidity by confirming a close and funding a new channel. A receipt identifies delivered work; validators establish settlement.
 
-RC5 uses hybrid Ed25519 and ML-DSA-44 for enrolled monetary owners. Spending and hybrid channel authorization require both components. The requester’s classical service identity is bound to the spending owner and the provider’s payout address. Legacy ownership, service messages and receipts retain their original signature schemes. See the [security boundaries](SECURITY.md).
+RC6 uses hybrid Ed25519 and ML-DSA-44 for enrolled monetary owners. Spending and hybrid channel authorization require both components. The requester’s classical service identity is bound to the spending owner and the provider’s payout address. Legacy ownership, service messages and receipts retain their original signature schemes. See the [security boundaries](SECURITY.md).
 
 ## Mining and the monetary record
 
@@ -41,7 +43,7 @@ RC5 uses hybrid Ed25519 and ML-DSA-44 for enrolled monetary owners. Spending and
 
 Coinbase is the only source of issuance. The subsidy is calculated in whole L28 at the consensus-derived height before conversion to atoms. Ordinary payments do not advance reward height. There is no discretionary mint.
 
-The historical record fixes the accounting quantities above. The project operator approved prospective recognition of the opening under the original legacy key. Independent validators must make their own decisions. Historical ownership remains PROVENANCE_NOT_ESTABLISHED. The reference next height is 100,878. The preserved snapshot alone cannot authenticate every historical owner or establish spendability. Disposable test mining takes place under separate network identities and anchors. Its rewards have no production value. See the [frozen Protocol v1.0.0](PROTOCOL.md) and the [historical continuity record](docs/l28_identity_historical_continuity_audit.md). The latter describes the earlier graph design; the prospective Layer 1 uses blocks.
+The historical record fixes the accounting quantities above. The project operator approved prospective recognition of the opening under the original legacy key. Independent validators must make their own decisions. Historical ownership remains PROVENANCE_NOT_ESTABLISHED. The reference next height is 100,878. The preserved snapshot alone cannot authenticate every historical owner or establish spendability. Disposable test mining takes place under separate network identities and anchors. Its rewards have no production value. See the [frozen Protocol v1.0.0](PROTOCOL.md) and the [historical continuity record](docs/l28_identity_historical_continuity_audit.md).
 
 ## Independent developer and node operator invitation
 

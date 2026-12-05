@@ -4,6 +4,8 @@ import asyncio
 import json
 import socket
 import struct
+import subprocess
+import sys
 from copy import deepcopy
 from pathlib import Path
 
@@ -251,7 +253,14 @@ def test_missing_fcntl_fails_closed_and_explicit_endpoints_still_work(monkeypatc
 
 
 def _local_rfc1918() -> str | None:
-    for address in demo.discover_local_ipv4():
+    # This test exercises a real listener on the host. The disposable demo's
+    # interface-discovery ioctl targets Darwin.
+    if sys.platform == "linux":
+        interfaces = json.loads(subprocess.check_output(["ip", "-j", "-4", "addr", "show"]))
+        addresses = [addr["local"] for iface in interfaces for addr in iface["addr_info"]]
+    else:
+        addresses = demo.discover_local_ipv4()
+    for address in addresses:
         try:
             return demo.classify_private_ipv4(address)
         except demo.LimitedTestnetError:

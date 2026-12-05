@@ -400,8 +400,8 @@ def test_bounded_body_and_no_secret_or_history_paths(tmp_path: Path) -> None:
                 "Connection: close\r\n\r\n"
             ).encode("ascii")
         )
-        response = connection.recv(4096)
-        connection.close()
+        with connection, connection.makefile("rb") as stream:
+            response = stream.read(4096)
         assert b"oversized_body" in response
         assert server.server_address[0] == demo.LOOPBACK_HOST
     finally:
