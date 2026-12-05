@@ -61,6 +61,7 @@ from coin.two_agent_service_transaction_demo import (
     _public_key_hex,
     build_payment_authorization,
     build_service_quote,
+    quote_time_seconds,
     build_service_receipt,
     build_service_request,
     build_service_result,
@@ -272,6 +273,45 @@ class DurableStore:
         except sqlite3.Error as exc:
             self.close()
             raise DurableRuntimeError("corrupt_state") from exc
+
+    def read_closed_beta_delivery(self, payment: Mapping[str, Any]) -> bytes:
+        """Read an operator-selected closed store copy. Never invoke startup/repair."""
+        if self.beta_balances is None or self.connection is not None:
+            raise DurableRuntimeError("beta_recovery_store_invalid")
+        sidecars = [Path(str(self.db_path) + ext) for ext in ("-wal", "-shm", "-journal")]
+        running = self.state_dir.with_name(self.state_dir.name + ".running")
+        if any(os.path.lexists(path) for path in [running, *sidecars]):
+            raise DurableRuntimeError("beta_recovery_store_open")
+        for path, limit in ((self.db_path, 8 << 20), (self.marker_path, 256), (self.lineage_path, 128)):
+            if path.is_symlink() or not path.is_file() or not 0 < path.stat().st_size <= limit:
+                raise DurableRuntimeError("beta_recovery_store_invalid")
+        if self.marker_path.read_text() != f"{RUNTIME_PROFILE}\n{self.context_digest}\n":
+            raise DurableRuntimeError("context_mismatch")
+        try:
+            uri = self.db_path.resolve().as_uri() + "?mode=ro&immutable=1"
+            self.connection = sqlite3.connect(uri, uri=True)
+            self.connection.execute("PRAGMA trusted_schema=OFF")
+            self.connection.execute("PRAGMA query_only=ON")
+            self._require_schema()
+            self._require_beta_state()
+            version, = self.connection.execute("SELECT state_version FROM meta WHERE id=1").fetchone()
+            if self._read_lineage() != (version, self._verify_audit_chain()):
+                raise DurableRuntimeError("stale_state")
+            row = self.connection.execute(
+                """SELECT a.body FROM beta_artifacts a JOIN accepted_payments p USING(payment_tx_id)
+                   WHERE p.payment_tx_id=? AND p.sender=? AND p.receiver=? AND p.amount=?
+                   AND p.service_executed=1 AND NOT EXISTS (
+                       SELECT 1 FROM audit WHERE payment_tx_id=p.payment_tx_id
+                       AND state_version<>p.state_version)""",
+                (payment["id"], payment["sender"], payment["receiver"], payment["amount"]),
+            ).fetchone()
+            if row is None or not isinstance(row[0], bytes):
+                raise DurableRuntimeError("beta_delivery_missing")
+            return row[0]
+        except (sqlite3.Error, KeyError, TypeError, ValueError) as exc:
+            raise DurableRuntimeError("beta_recovery_store_invalid") from exc
+        finally:
+            self.close()
 
     def close(self) -> None:
         if self.connection is not None:
@@ -745,7 +785,7 @@ class DurableProvider:
         if verified["provider_identity"] != self.identity:
             raise DurableRuntimeError("wrong_provider_identity")
         if self._external is None:
-            quote = build_service_quote(self._key, request=request)
+            quote = build_service_quote(self._key, request=request, created_at=quote_time_seconds())
         else:
             quote = self._external.sign("service_quote", {"request": request})
         if quote["amount"] != PRICE_L28:

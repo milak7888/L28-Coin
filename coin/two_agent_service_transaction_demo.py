@@ -25,6 +25,7 @@ from collections import Counter
 from collections.abc import Mapping
 from copy import deepcopy
 from fractions import Fraction
+from time import time_ns
 from typing import Any
 
 from cryptography.exceptions import InvalidSignature
@@ -56,7 +57,8 @@ SERVICE_IDS = (SERVICE_ID, SUMMARY_SERVICE_ID)
 ASSET_ID = "L28"
 PRICE_L28 = 28
 CREATED_AT = DEMO_TIMESTAMP
-EXPIRES_AT = CREATED_AT + 600
+QUOTE_LIFETIME_SECONDS = 600
+EXPIRES_AT = CREATED_AT + QUOTE_LIFETIME_SECONDS
 MAX_INPUT_CHARS = 4096
 TOP_TERM_LIMIT = 5
 
@@ -65,6 +67,21 @@ QUOTE_SIGN_DOMAIN = b"L28-TWO-AGENT-SERVICE/v0.1/QUOTE\x00"
 PAYMENT_AUTH_SIGN_DOMAIN = b"L28-TWO-AGENT-SERVICE/v0.1/PAYMENT-AUTH\x00"
 RESULT_SIGN_DOMAIN = b"L28-TWO-AGENT-SERVICE/v0.1/RESULT\x00"
 RECEIPT_SIGN_DOMAIN = b"L28-TWO-AGENT-SERVICE/v0.1/RECEIPT\x00"
+
+class ServicePricing:
+    """Trusted local enrollment; artifacts cannot select their own verifier or price."""
+    def __init__(self, atom_price=None):
+        if atom_price is not None:
+            from coin import v2_payment_units as units
+        self.price = PRICE_L28 if atom_price is None else units.checked(atom_price, minimum=1)
+        self.asset = ASSET_ID if atom_price is None else "L28/atom-1e6"
+        self.profile = DEMO_PROFILE if atom_price is None else units.PROFILE + "/service"
+        self.receipt = "l28-two-agent-service-receipt/v0.1" if atom_price is None else self.profile + "/receipt"
+        self.prefix = b"" if atom_price is None else b"L28/ATOMS/1/"
+
+
+LEGACY_PRICING = ServicePricing()
+
 
 REQUEST_BODY_FIELDS = (
     "profile",
@@ -240,29 +257,33 @@ def build_service_request(
     provider_identity: str,
     input_text: str,
     service_id: str = SERVICE_ID,
+    nonce: str = "request-001",
+    created_at: int = CREATED_AT,
+    pricing: ServicePricing = LEGACY_PRICING,
 ) -> dict[str, Any]:
     text = _validate_service_input(input_text, service_id)
     payer_identity, payer_public_key = _public_identity_for_key(payer_key)
     body = {
-        "profile": DEMO_PROFILE,
+        "profile": pricing.profile,
         "message_type": "service_request",
         "service_id": service_id,
         "payer_identity": payer_identity,
         "payer_public_key": payer_public_key,
         "provider_identity": provider_identity,
         "input": {"text": text},
-        "created_at": CREATED_AT,
-        "nonce": "request-001",
+        "created_at": created_at,
+        "nonce": nonce,
     }
     _require_exact_fields(body, REQUEST_BODY_FIELDS)
     request_id = _digest(body)
-    signature = _sign_domain(payer_key, REQUEST_SIGN_DOMAIN, body)
+    signature = _sign_domain(payer_key, pricing.prefix + REQUEST_SIGN_DOMAIN, body)
     return {**body, "request_id": request_id, "signature": signature}
 
 
-def verify_service_request(request: Mapping[str, Any], *, service_id: str = SERVICE_ID) -> dict[str, Any]:
+
+def verify_service_request(request: Mapping[str, Any], *, service_id: str = SERVICE_ID, pricing=LEGACY_PRICING) -> dict[str, Any]:
     body = _artifact_body(request, REQUEST_BODY_FIELDS)
-    if body["profile"] != DEMO_PROFILE or body["message_type"] != "service_request":
+    if body["profile"] != pricing.profile or body["message_type"] != "service_request":
         raise DemoError("schema_invalid")
     if body["service_id"] != _require_service_id(service_id):
         raise DemoError("service_invalid")
@@ -278,7 +299,7 @@ def verify_service_request(request: Mapping[str, Any], *, service_id: str = SERV
     if not isinstance(signature, str):
         raise DemoError("signature_invalid")
     _verify_domain(
-        domain=REQUEST_SIGN_DOMAIN,
+        domain=pricing.prefix + REQUEST_SIGN_DOMAIN,
         body=body,
         public_key_hex=body["payer_public_key"],
         signature_hex=signature,
@@ -286,47 +307,57 @@ def verify_service_request(request: Mapping[str, Any], *, service_id: str = SERV
     return dict(body)
 
 
+
+def quote_time_seconds() -> int:
+    """Read whole Unix seconds from the local process clock."""
+    return time_ns() // 1_000_000_000
+
+
 def build_service_quote(
     provider_key: Ed25519PrivateKey,
     *,
     request: Mapping[str, Any],
+    created_at: int = CREATED_AT,
+    pricing: ServicePricing = LEGACY_PRICING,
 ) -> dict[str, Any]:
-    verified_request = verify_service_request(request, service_id=_request_service_id(request))
+    verified_request = verify_service_request(request, service_id=_request_service_id(request), pricing=pricing)
     provider_identity, provider_public_key = _public_identity_for_key(provider_key)
     if verified_request["provider_identity"] != provider_identity:
         raise DemoError("identity_mismatch")
     body = {
-        "profile": DEMO_PROFILE,
+        "profile": pricing.profile,
         "message_type": "service_quote",
         "request_id": request["request_id"],
         "service_id": verified_request["service_id"],
         "payer_identity": verified_request["payer_identity"],
         "provider_identity": provider_identity,
         "provider_public_key": provider_public_key,
-        "amount": PRICE_L28,
-        "asset_id": ASSET_ID,
-        "created_at": CREATED_AT,
-        "expires_at": EXPIRES_AT,
+        "amount": pricing.price,
+        "asset_id": pricing.asset,
+        "created_at": created_at,
+        "expires_at": created_at + QUOTE_LIFETIME_SECONDS,
         "nonce": "quote-001",
     }
     _require_exact_fields(body, QUOTE_BODY_FIELDS)
     quote_id = _digest(body)
-    signature = _sign_domain(provider_key, QUOTE_SIGN_DOMAIN, body)
+    signature = _sign_domain(provider_key, pricing.prefix + QUOTE_SIGN_DOMAIN, body)
     return {**body, "quote_id": quote_id, "signature": signature}
+
 
 
 def verify_service_quote(
     quote: Mapping[str, Any],
     *,
     request: Mapping[str, Any],
+    pricing: ServicePricing = LEGACY_PRICING,
 ) -> dict[str, Any]:
-    verified_request = verify_service_request(request, service_id=_request_service_id(request))
+    verified_request = verify_service_request(request, service_id=_request_service_id(request), pricing=pricing)
     body = _artifact_body(quote, QUOTE_BODY_FIELDS)
-    if body["profile"] != DEMO_PROFILE or body["message_type"] != "service_quote":
+    if body["profile"] != pricing.profile or body["message_type"] != "service_quote":
         raise DemoError("schema_invalid")
-    if body["service_id"] != verified_request["service_id"] or body["asset_id"] != ASSET_ID:
+    if body["service_id"] != verified_request["service_id"] or body["asset_id"] != pricing.asset:
         raise DemoError("service_invalid")
-    if type(body["amount"]) is not int or body["amount"] != PRICE_L28:
+    if type(body["amount"]) is not int or body["amount"] != pricing.price:
         raise DemoError("amount_mismatch")
     if body["request_id"] != request["request_id"]:
         raise DemoError("quote_request_mismatch")
@@ -343,12 +374,40 @@ def verify_service_quote(
     if not isinstance(signature, str):
         raise DemoError("signature_invalid")
     _verify_domain(
-        domain=QUOTE_SIGN_DOMAIN,
+        domain=pricing.prefix + QUOTE_SIGN_DOMAIN,
         body=body,
         public_key_hex=body["provider_public_key"],
         signature_hex=signature,
     )
     return dict(body)
+
+
+
+def validate_max_price_l28(limit: Any) -> int:
+    if type(limit) is not int or limit < 0:
+        raise DemoError("max_price_l28_invalid")
+    return limit
+
+
+def validate_expected_quote_id(value: Any) -> str:
+    if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None:
+        raise DemoError("expected_quote_id_invalid")
+    return value
+
+
+def verify_purchase_quote(quote: Mapping[str, Any], *, request: Mapping[str, Any],
+                          max_price_l28: int | None, expected_quote_id: str | None = None, pricing=LEGACY_PRICING) -> None:
+    verified = verify_service_quote(quote, request=request, pricing=pricing)
+    created_at, expires_at = verified["created_at"], verified["expires_at"]
+    if type(created_at) is not int or type(expires_at) is not int or not 0 <= created_at < expires_at:
+        raise DemoError("quote_expiry_invalid")
+    if quote_time_seconds() >= expires_at:
+        raise DemoError("quote_expired")
+    if expected_quote_id is not None and quote["quote_id"] != validate_expected_quote_id(expected_quote_id):
+        raise DemoError("purchase_quote_id_mismatch")
+    if max_price_l28 is not None and verified["amount"] > validate_max_price_l28(max_price_l28):
+        raise DemoError("purchase_budget_exceeded")
+
 
 
 def build_payment_authorization(
@@ -517,14 +576,16 @@ def build_service_result(
     quote: Mapping[str, Any],
     payment_tx_id: str,
     output: Mapping[str, Any],
+    created_at: int = CREATED_AT,
+    pricing: ServicePricing = LEGACY_PRICING,
 ) -> dict[str, Any]:
-    verified_request = verify_service_request(request, service_id=_request_service_id(request))
-    verified_quote = verify_service_quote(quote, request=request)
+    verified_request = verify_service_request(request, service_id=_request_service_id(request), pricing=pricing)
+    verified_quote = verify_service_quote(quote, request=request, pricing=pricing)
     provider_identity, provider_public_key = _public_identity_for_key(provider_key)
     if provider_identity != verified_quote["provider_identity"]:
         raise DemoError("identity_mismatch")
     body = {
-        "profile": DEMO_PROFILE,
+        "profile": pricing.profile,
         "message_type": "service_result",
         "request_id": request["request_id"],
         "quote_id": quote["quote_id"],
@@ -534,7 +595,7 @@ def build_service_result(
         "output": dict(output),
         "provider_identity": provider_identity,
         "provider_public_key": provider_public_key,
-        "created_at": CREATED_AT,
+        "created_at": created_at,
     }
     _require_exact_fields(body, RESULT_BODY_FIELDS)
     if body["input_digest"] != hashlib.sha256(
@@ -542,8 +603,9 @@ def build_service_result(
     ).hexdigest():
         raise DemoError("output_mismatch")
     result_id = _digest(body)
-    signature = _sign_domain(provider_key, RESULT_SIGN_DOMAIN, body)
+    signature = _sign_domain(provider_key, pricing.prefix + RESULT_SIGN_DOMAIN, body)
     return {**body, "service_result_id": result_id, "signature": signature}
+
 
 
 def verify_service_result(
@@ -552,11 +614,12 @@ def verify_service_result(
     request: Mapping[str, Any],
     quote: Mapping[str, Any],
     payment_tx_id: str,
+    pricing: ServicePricing = LEGACY_PRICING,
 ) -> dict[str, Any]:
-    verified_request = verify_service_request(request, service_id=_request_service_id(request))
-    verified_quote = verify_service_quote(quote, request=request)
+    verified_request = verify_service_request(request, service_id=_request_service_id(request), pricing=pricing)
+    verified_quote = verify_service_quote(quote, request=request, pricing=pricing)
     body = _artifact_body(result, RESULT_BODY_FIELDS)
-    if body["profile"] != DEMO_PROFILE or body["message_type"] != "service_result":
+    if body["profile"] != pricing.profile or body["message_type"] != "service_result":
         raise DemoError("schema_invalid")
     if body["request_id"] != request["request_id"] or body["quote_id"] != quote["quote_id"]:
         raise DemoError("digest_mismatch")
@@ -576,12 +639,13 @@ def verify_service_result(
     if not isinstance(signature, str):
         raise DemoError("signature_invalid")
     _verify_domain(
-        domain=RESULT_SIGN_DOMAIN,
+        domain=pricing.prefix + RESULT_SIGN_DOMAIN,
         body=body,
         public_key_hex=body["provider_public_key"],
         signature_hex=signature,
     )
     return dict(body)
+
 
 
 def build_service_receipt(
@@ -591,12 +655,14 @@ def build_service_receipt(
     quote: Mapping[str, Any],
     service_result: Mapping[str, Any],
     payment_tx_id: str,
+    created_at: int = CREATED_AT,
+    pricing: ServicePricing = LEGACY_PRICING,
 ) -> dict[str, Any]:
-    verified_request = verify_service_request(request, service_id=_request_service_id(request))
-    verified_quote = verify_service_quote(quote, request=request)
+    verified_request = verify_service_request(request, service_id=_request_service_id(request), pricing=pricing)
+    verified_quote = verify_service_quote(quote, request=request, pricing=pricing)
     verify_service_result(
         service_result,
-        request=request,
+        pricing=pricing, request=request,
         quote=quote,
         payment_tx_id=payment_tx_id,
     )
@@ -604,7 +670,7 @@ def build_service_receipt(
     if provider_identity != verified_quote["provider_identity"]:
         raise DemoError("identity_mismatch")
     body = {
-        "receipt_profile": "l28-two-agent-service-receipt/v0.1",
+        "receipt_profile": pricing.receipt,
         "payer_identity": verified_request["payer_identity"],
         "provider_identity": provider_identity,
         "request_id": request["request_id"],
@@ -612,16 +678,17 @@ def build_service_receipt(
         "service_result_id": service_result["service_result_id"],
         "payment_tx_id": payment_tx_id,
         "amount": verified_quote["amount"],
-        "asset_id": ASSET_ID,
+        "asset_id": pricing.asset,
         "payment_verified": True,
         "service_executed": True,
         "provider_public_key": provider_public_key,
-        "created_at": CREATED_AT,
+        "created_at": created_at,
     }
     _require_exact_fields(body, RECEIPT_BODY_FIELDS)
     receipt_id = _digest(body)
-    signature = _sign_domain(provider_key, RECEIPT_SIGN_DOMAIN, body)
+    signature = _sign_domain(provider_key, pricing.prefix + RECEIPT_SIGN_DOMAIN, body)
     return {**body, "receipt_id": receipt_id, "signature": signature}
+
 
 
 def verify_service_receipt(
@@ -631,17 +698,18 @@ def verify_service_receipt(
     quote: Mapping[str, Any],
     service_result: Mapping[str, Any],
     payment_tx_id: str,
+    pricing: ServicePricing = LEGACY_PRICING,
 ) -> dict[str, Any]:
-    verified_request = verify_service_request(request, service_id=_request_service_id(request))
-    verified_quote = verify_service_quote(quote, request=request)
+    verified_request = verify_service_request(request, service_id=_request_service_id(request), pricing=pricing)
+    verified_quote = verify_service_quote(quote, request=request, pricing=pricing)
     verify_service_result(
         service_result,
-        request=request,
+        pricing=pricing, request=request,
         quote=quote,
         payment_tx_id=payment_tx_id,
     )
     body = _artifact_body(receipt, RECEIPT_BODY_FIELDS)
-    if body["receipt_profile"] != "l28-two-agent-service-receipt/v0.1":
+    if body["receipt_profile"] != pricing.receipt:
         raise DemoError("schema_invalid")
     exact = {
         "payer_identity": verified_request["payer_identity"],
@@ -650,8 +718,8 @@ def verify_service_receipt(
         "quote_id": quote["quote_id"],
         "service_result_id": service_result["service_result_id"],
         "payment_tx_id": payment_tx_id,
-        "amount": PRICE_L28,
-        "asset_id": ASSET_ID,
+        "amount": pricing.price,
+        "asset_id": pricing.asset,
         "payment_verified": True,
         "service_executed": True,
     }
@@ -667,12 +735,13 @@ def verify_service_receipt(
     if not isinstance(signature, str):
         raise DemoError("signature_invalid")
     _verify_domain(
-        domain=RECEIPT_SIGN_DOMAIN,
+        domain=pricing.prefix + RECEIPT_SIGN_DOMAIN,
         body=body,
         public_key_hex=body["provider_public_key"],
         signature_hex=signature,
     )
     return dict(body)
+
 
 
 def _candidate_binding_rejected(
@@ -701,23 +770,26 @@ async def _run_transaction(
     provider_key: Ed25519PrivateKey,
     wrong_key: Ed25519PrivateKey,
     input_text: str,
+    max_price_l28: int | None = None,
+    expected_quote_id: str | None = None,
 ) -> dict[str, Any]:
     payer_identity, _payer_public_key = _public_identity_for_key(payer_key)
     provider_identity, _provider_public_key = _public_identity_for_key(provider_key)
     wrong_identity, _wrong_public_key = _public_identity_for_key(wrong_key)
-
-    ledger.balances[payer_identity] = ALICE_INITIAL_BALANCE
-    ledger.balances[provider_identity] = BOB_INITIAL_BALANCE
-
-    payer_before = ledger.get_balance(payer_identity)
-    provider_before = ledger.get_balance(provider_identity)
 
     request = build_service_request(
         payer_key,
         provider_identity=provider_identity,
         input_text=input_text,
     )
-    quote = build_service_quote(provider_key, request=request)
+    quote = build_service_quote(provider_key, request=request, created_at=quote_time_seconds())
+
+    verify_purchase_quote(quote, request=request, max_price_l28=max_price_l28, expected_quote_id=expected_quote_id)
+    ledger.balances[payer_identity] = ALICE_INITIAL_BALANCE
+    ledger.balances[provider_identity] = BOB_INITIAL_BALANCE
+
+    payer_before = ledger.get_balance(payer_identity)
+    provider_before = ledger.get_balance(provider_identity)
 
     payment_tx = build_signed_transfer(
         payer_key,
@@ -966,7 +1038,8 @@ async def _run_transaction(
     }
 
 
-def execute_two_agent_service_transaction(input_text: str) -> dict[str, Any]:
+def execute_two_agent_service_transaction(input_text: str, *, max_price_l28: int | None = None,
+                                          expected_quote_id: str | None = None) -> dict[str, Any]:
     """Run the complete local disposable Agent A → Agent B purchase workflow."""
 
     text = _validate_input_text(input_text)
@@ -985,6 +1058,8 @@ def execute_two_agent_service_transaction(input_text: str) -> dict[str, Any]:
                 provider_key=provider_key,
                 wrong_key=wrong_key,
                 input_text=text,
+                max_price_l28=max_price_l28,
+                expected_quote_id=expected_quote_id,
             )
         )
 

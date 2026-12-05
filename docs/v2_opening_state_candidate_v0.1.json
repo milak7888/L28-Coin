@@ -1,0 +1,34 @@
+{
+  "sha256": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+  "state": {
+    "policy": "l28/prospective-v2/opening-state/0.1",
+    "protocol_target": "2.0.0",
+    "status": "unsigned_provisional",
+    "network": "L28-V2-PROSPECTIVE-OPENING-CANDIDATE-01",
+    "fixture_for": null,
+    "ratifier": {
+      "identity": "L28 project operator",
+      "credential": null
+    },
+    "ratification_signature": null,
+    "historical_provenance": "PROVENANCE_NOT_ESTABLISHED",
+    "cutoff": {
+      "snapshot_sha256": "6580333e4dba688f242d82a9ea7253369b7723273b3392dc6d8ae9b78d9b2d11",
+      "last_issuance_height": 100877,
+      "last_record_height": 100879
+    },
+    "cap": 28000000,
+    "emission_ceiling": 11130000,
+    "issued_accounting": 2824584,
+    "opening_issuance": 0,
+    "creator": {
+      "public_key": "c03a4ffd7e94cba2199f6a95a94f13d5aa0c6090f0c3f06aa59f6afc8dd26ff5",
+      "address": "L28d7d0903ab9e10e706c418c31fac95109577cdea6",
+      "amount": 2324584
+    },
+    "treasury": {
+      "restriction": "permanently-locked-treasury",
+      "amount": 500000
+    }
+  }
+}

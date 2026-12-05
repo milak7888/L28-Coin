@@ -31,6 +31,7 @@ import threading
 import time
 import platform
 import queue
+import re
 from ipaddress import IPv4Address, IPv4Network
 from datetime import datetime, timedelta, timezone
 from importlib.metadata import PackageNotFoundError, version
@@ -92,8 +93,9 @@ PEER_PROFILE = "l28-two-network-disposable-peer/v0.1"
 RELAY_PROFILE = "l28-three-peer-disposable-relay/v0.1"
 SPEND_PROFILE = "l28-independent-peer-spending/v0.1"
 SPEND_DOMAIN = b"L28-INDEPENDENT-PEER-SPENDING-V0.1\x00"
-LAN_WRITER_IP = "192.168.68.50"
-LAN_FOLLOWER_IP = "192.168.68.54"
+# In-memory fixtures only. Live LAN sockets require explicit operator enrollment.
+LAN_WRITER_IP = "10.77.0.10"
+LAN_FOLLOWER_IP = "10.77.0.11"
 LAN_PORT = 42828
 LAN_SESSION_SECONDS = 600
 LAN_DOMAIN = b"L28-TWO-HOST-DISPOSABLE-HMAC-V0.1\x00"
@@ -1314,10 +1316,22 @@ def peer_endpoints(writer: Any, follower: Any, port: Any) -> dict[str, Any]:
     return {"profile": PEER_PROFILE, "writer": writer, "follower": follower, "port": port}
 
 
+def _lan_peers(*, live: bool = False) -> dict[str, Any]:
+    writer = os.environ.get("L28_LAN_WRITER_IPV4")
+    follower = os.environ.get("L28_LAN_FOLLOWER_IPV4")
+    if writer is None and follower is None and not live:
+        writer, follower = LAN_WRITER_IP, LAN_FOLLOWER_IP
+    if not writer or not follower:
+        raise PersistentNodeError("operator_lan_enrollment_required")
+    peers = peer_endpoints(writer, follower, LAN_PORT)
+    if any(IPv4Address(ip) in IPv4Network("100.64.0.0/10") for ip in (writer, follower)):
+        raise PersistentNodeError("lan_requires_rfc1918_addresses")
+    return dict(peers, profile=LAN_PROFILE)
+
+
 def _peer_config(endpoints: Any = None) -> dict[str, Any]:
     if endpoints is None:
-        return {"profile": LAN_PROFILE, "writer": LAN_WRITER_IP,
-                "follower": LAN_FOLLOWER_IP, "port": LAN_PORT}
+        return _lan_peers()
     if isinstance(endpoints, dict) and endpoints.get("profile") in (RELAY_PROFILE, SPEND_PROFILE):
         _exact_mapping(endpoints, {"profile", "writer", "follower", "port", "bootstrap",
                                   "sender_id", "receiver_id"}, "relay_link_invalid")
@@ -1898,9 +1912,9 @@ def execute_offline_auth_handoff(case: str = "valid") -> dict[str, Any]:
             identities.append(MemoryTLSIdentity(role))
         for i, role in enumerate(("writer", "follower")):
             pin = "0" * 64 if case == "wrong-pin" and i == 0 else identities[1-i].pin
-            peer_ip = LAN_FOLLOWER_IP if i == 0 else LAN_WRITER_IP
+            peer_ip = context["follower"] if i == 0 else context["writer"]
             if case == "wrong-peer" and i == 0:
-                peer_ip = LAN_WRITER_IP
+                peer_ip = context["writer"]
             endpoints.append(PinnedTLSHandoff(identities[i], pin, context, peer_ip))
         last_delivery = None
         for _ in range(128):
@@ -1958,8 +1972,8 @@ def execute_offline_auth_handoff(case: str = "valid") -> dict[str, Any]:
         report = {"profile": HANDOFF_PROFILE, "result": "OFFLINE_HANDOFF_PASS",
                   "tls_version": "TLSv1.3", "mutual_certificate_pins_verified": True,
                   "both_node_roles_authenticated": True, "single_use_inputs_consumed": all(m.closed for m in materials),
-                  "source_digest": inventory["source_digest"], "writer_ip": LAN_WRITER_IP,
-                  "follower_ip": LAN_FOLLOWER_IP, "pyopenssl": version("pyOpenSSL"),
+                  "source_digest": inventory["source_digest"], "writer_ip": context["writer"],
+                  "follower_ip": context["follower"], "pyopenssl": version("pyOpenSSL"),
                   "cryptography": version("cryptography"), "physical_two_host_verified": False}
     finally:
         for pipe in pipes:
@@ -2562,7 +2576,7 @@ class _PairOfflineSocket:
 
 
 def _pair_open(role: str, deadline: float, endpoints: Any = None) -> Any:
-    peers = _peer_config(endpoints)
+    peers = _lan_peers(live=True) if endpoints is None else _peer_config(endpoints)
     if role == "follower":
         listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         try:
@@ -2631,8 +2645,8 @@ def _pair_report_context(args: Any) -> Any:
 def paired_coordinator_main(args: Any) -> int:
     assert_production_authority_inactive()
     endpoints = _configured_peers(args)
-    peers = _peer_config(endpoints)
     offline = args.offline_pair_role
+    peers = _lan_peers(live=not offline) if endpoints is None else _peer_config(endpoints)
     if (args.role not in ("writer", "follower") or args.phase not in ("initial", "restart")
             or args.port is not None or args.session_id is not None or args.session_start is not None
             or (args.phase == "initial" and args.data_dir is not None)
@@ -2761,13 +2775,14 @@ cd @ROOT@ || exit 1
 export PYTHONPATH=@BACKEND@
 l28Py=@PYTHON@
 l28Digest=@DIGEST@
-[[ "$(/sbin/ifconfig en0 | /usr/bin/awk '$1=="inet" {print $2}')" == 192.168.68.50 ]] || { print 'STOP: Mac IP changed'; exit 1; }
-/usr/sbin/lsof -nP -iTCP:42828 -sTCP:LISTEN
+@CHECK_ENROLLMENT@
+[[ "$(/sbin/ifconfig | /usr/bin/awk '$1=="inet" && $2=="@WRITER@" {print $2}')" == @WRITER@ ]] || { print 'STOP: writer IP changed'; exit 1; }
+/usr/sbin/lsof -nP -iTCP:@PORT@ -sTCP:LISTEN
 (( $? == 1 )) || { print 'STOP: port check failed or listener remains'; exit 1; }
 /usr/bin/pgrep -l -f '[p]ersistent_disposable_testnet_node'
 (( $? == 1 )) || { print 'STOP: old node remains or process check failed'; exit 1; }
 l28Reports=$(/usr/bin/mktemp -d @REPORTPATTERN@) || exit 1
-print 'NETWORK uma: operator-attested; scope Mac 192.168.68.50 / Surface 192.168.68.54 / TCP 42828'
+print '@NETWORK@; scope writer @WRITER@ / follower @FOLLOWER@ / TCP @PORT@'
 print "PUBLIC_REPORTS=$l28Reports"
 l28_cleanup() {
   local result=$?
@@ -2778,7 +2793,7 @@ l28_cleanup() {
     kill -TERM "$child" 2>/dev/null
     wait "$child" 2>/dev/null
   done
-  /usr/sbin/lsof -nP -iTCP:42828 -sTCP:LISTEN
+  /usr/sbin/lsof -nP -iTCP:@PORT@ -sTCP:LISTEN
   if (( $? != 1 )); then result=1; cleanup=1; print 'MAC_CLEANUP_FAILED: listener/check'; fi
   /usr/bin/pgrep -l -f '[p]ersistent_disposable_testnet_node'
   if (( $? != 1 )); then result=1; cleanup=1; print 'MAC_CLEANUP_FAILED: process/check'; fi
@@ -2789,11 +2804,11 @@ l28_cleanup() {
 trap l28_cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-"$l28Py" -B -m coin.persistent_disposable_testnet_node --paired-coordinate --role writer --phase initial --report-dir "$l28Reports" --ack-private-lan --expected-source-digest "$l28Digest"
+"$l28Py" -B -m coin.persistent_disposable_testnet_node --paired-coordinate --role writer --phase initial --report-dir "$l28Reports" @ROUTE_ARGS@ --expected-source-digest "$l28Digest"
 l28Code=$?; print "MAC_INITIAL_EXIT=$l28Code"
 (( l28Code == 0 )) || exit "$l28Code"
 l28State=$(/usr/bin/plutil -extract data_dir raw -o - "$l28Reports/initial.json") || exit 1
-"$l28Py" -B -m coin.persistent_disposable_testnet_node --paired-coordinate --role writer --phase restart --data-dir "$l28State" --report-dir "$l28Reports" --ack-private-lan --expected-source-digest "$l28Digest"
+"$l28Py" -B -m coin.persistent_disposable_testnet_node --paired-coordinate --role writer --phase restart --data-dir "$l28State" --report-dir "$l28Reports" @ROUTE_ARGS@ --expected-source-digest "$l28Digest"
 l28Code=$?; print "MAC_RESTART_EXIT=$l28Code"
 exit "$l28Code"
 )'''
@@ -2805,51 +2820,65 @@ $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath @ROOT@
 $l28Py = @PYTHON@
 $l28Digest = @DIGEST@
-$l28Rule = 'L28-TEMP-TWOHOST-42828'
-$l28IP = @(Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -eq '192.168.68.54')
-if ($l28IP.Count -ne 1) { throw 'STOP: Surface IP changed' }
+@CHECK_ENROLLMENT@
+$l28Rule = 'L28-TEMP-TWONET-@PORT@'
+$l28IP = @(Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -eq '@FOLLOWER@')
+if ($l28IP.Count -ne 1) { throw 'STOP: follower IP changed' }
 $l28Profile = Get-NetConnectionProfile -InterfaceIndex $l28IP[0].InterfaceIndex
 if ($l28Profile.NetworkCategory -ne 'Private') { throw 'STOP: Private profile required' }
-$l28Wifi = & netsh wlan show interfaces
-if ($LASTEXITCODE -ne 0 -or @($l28Wifi -match '^\s*SSID\s*:\s*uma\s*$').Count -ne 1) { throw 'STOP: uma not confirmed' }
-if (Get-NetTCPConnection -State Listen -ErrorAction Stop | Where-Object LocalPort -eq 42828) { throw 'STOP: port occupied' }
+@WIFI_CHECK@
+if (Get-NetTCPConnection -State Listen -ErrorAction Stop | Where-Object LocalPort -eq @PORT@) { throw 'STOP: port occupied' }
 if (Get-NetFirewallRule -ErrorAction Stop | Where-Object Name -eq $l28Rule) { throw 'STOP: previous rule remains' }
 if (Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe'" | Where-Object CommandLine -match 'coin\.persistent_disposable_testnet_node') { throw 'STOP: previous node remains' }
 $l28Reports = Join-Path ([IO.Path]::GetTempPath()) ('l28-pair-launch-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $l28Reports -ErrorAction Stop | Out-Null
 Write-Host "PUBLIC_REPORTS=$l28Reports"
 try {
-  New-NetFirewallRule -Name $l28Rule -DisplayName $l28Rule -Profile Private -Direction Inbound -Action Allow -Protocol TCP -LocalAddress 192.168.68.54 -RemoteAddress 192.168.68.50 -LocalPort 42828 | Out-Null
-  & $l28Py -B -m coin.persistent_disposable_testnet_node --paired-coordinate --role follower --phase initial --report-dir $l28Reports --ack-private-lan --expected-source-digest $l28Digest
+  New-NetFirewallRule -Name $l28Rule -DisplayName $l28Rule -Profile Private -Direction Inbound -Action Allow -Protocol TCP -LocalAddress @FOLLOWER@ -RemoteAddress @WRITER@ -LocalPort @PORT@ | Out-Null
+  & $l28Py -B -m coin.persistent_disposable_testnet_node --paired-coordinate --role follower --phase initial --report-dir $l28Reports @ROUTE_ARGS@ --expected-source-digest $l28Digest
   $l28Code = $LASTEXITCODE; Write-Host "SURFACE_INITIAL_EXIT=$l28Code"
   if ($l28Code -ne 0) { throw "Initial failed: exit $l28Code; no retry" }
   $l28State = (Get-Content -LiteralPath (Join-Path $l28Reports 'initial.json') -Raw | ConvertFrom-Json).data_dir
-  & $l28Py -B -m coin.persistent_disposable_testnet_node --paired-coordinate --role follower --phase restart --data-dir $l28State --report-dir $l28Reports --ack-private-lan --expected-source-digest $l28Digest
+  & $l28Py -B -m coin.persistent_disposable_testnet_node --paired-coordinate --role follower --phase restart --data-dir $l28State --report-dir $l28Reports @ROUTE_ARGS@ --expected-source-digest $l28Digest
   $l28Code = $LASTEXITCODE; Write-Host "SURFACE_RESTART_EXIT=$l28Code"
   if ($l28Code -ne 0) { throw "Restart failed: exit $l28Code; no retry" }
 } finally {
   Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe'" | Where-Object { $_.ParentProcessId -eq $PID -and $_.CommandLine -match 'coin\.persistent_disposable_testnet_node.*--paired-coordinate' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction Stop }
   Remove-NetFirewallRule -Name $l28Rule -ErrorAction SilentlyContinue
   if (Get-NetFirewallRule -ErrorAction Stop | Where-Object Name -eq $l28Rule) { throw 'STOP: firewall cleanup failed' }
-  if (Get-NetTCPConnection -State Listen -ErrorAction Stop | Where-Object LocalPort -eq 42828) { throw 'STOP: listener remains' }
+  if (Get-NetTCPConnection -State Listen -ErrorAction Stop | Where-Object LocalPort -eq @PORT@) { throw 'STOP: listener remains' }
   if (Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe'" | Where-Object CommandLine -match 'coin\.persistent_disposable_testnet_node') { throw 'STOP: node remains' }
   Write-Host 'SURFACE_CLEANUP_VERIFIED'
 }
 }'''
-    if endpoints is not None:
-        # Render validated PUBLIC values only, leaving the accepted LAN template
-        # unchanged. Tokens avoid cascading substitutions when addresses overlap.
-        script = script.replace(LAN_WRITER_IP, "@WRITER@").replace(LAN_FOLLOWER_IP, "@FOLLOWER@")
-        script = script.replace("L28-TEMP-TWOHOST-42828", "L28-TEMP-TWONET-@PORT@")
-        script = script.replace("42828", "@PORT@")
-        script = script.replace("--ack-private-lan", "--peer-writer-ip @WRITER@ --peer-follower-ip @FOLLOWER@ --peer-port @PORT@ --ack-encrypted-private-route")
-        script = script.replace("/sbin/ifconfig en0 | /usr/bin/awk '$1==\"inet\" {print $2}'",
-                                "/sbin/ifconfig | /usr/bin/awk '$1==\"inet\" && $2==\"@WRITER@\" {print $2}'")
-        script = script.replace("NETWORK uma: operator-attested; scope", "ENCRYPTED PRIVATE ROUTE: operator-attested, not programmatically verified; scope")
-        script = script.replace("$l28Wifi = & netsh wlan show interfaces\nif ($LASTEXITCODE -ne 0 -or @($l28Wifi -match '^\\s*SSID\\s*:\\s*uma\\s*$').Count -ne 1) { throw 'STOP: uma not confirmed' }",
-                                "Write-Host 'ENCRYPTED PRIVATE ROUTE: operator-attested, not programmatically verified'")
-        values.update({"@WRITER@": endpoints["writer"], "@FOLLOWER@": endpoints["follower"],
-                       "@PORT@": str(endpoints["port"])})
+    peers = endpoints or _lan_peers(live=True)
+    values.update({"@WRITER@": peers["writer"], "@FOLLOWER@": peers["follower"],
+                   "@PORT@": str(peers["port"])})
+    if endpoints is None:
+        ssid = os.environ.get("L28_LAN_SSID", "")
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", ssid):
+            raise PersistentNodeError("operator_lan_ssid_required")
+        if target == "mac":
+            values["@CHECK_ENROLLMENT@"] = (
+                f'[[ "$L28_LAN_WRITER_IPV4" == "{peers["writer"]}" && '
+                f'"$L28_LAN_FOLLOWER_IPV4" == "{peers["follower"]}" ]] || exit 1')
+        else:
+            values["@CHECK_ENROLLMENT@"] = (
+                f"if ($env:L28_LAN_WRITER_IPV4 -ne '{peers['writer']}' -or "
+                f"$env:L28_LAN_FOLLOWER_IPV4 -ne '{peers['follower']}') "
+                "{ throw 'STOP: peer enrollment changed' }")
+        values["@NETWORK@"] = "Private LAN (operator-attested)"
+        values["@WIFI_CHECK@"] = (
+            "$l28Wifi = & netsh wlan show interfaces\n"
+            "if ($LASTEXITCODE -ne 0 -or @($l28Wifi -cmatch "
+            + "'^\\s*SSID\\s*:\\s*" + ssid + "\\s*$').Count -ne 1) { throw 'STOP: enrolled SSID required' }")
+        values["@ROUTE_ARGS@"] = "--ack-private-lan"
+    else:
+        values["@CHECK_ENROLLMENT@"] = ""
+        values["@NETWORK@"] = "ENCRYPTED PRIVATE ROUTE: operator-attested, not programmatically verified"
+        values["@WIFI_CHECK@"] = "Write-Host 'ENCRYPTED PRIVATE ROUTE: operator-attested, not programmatically verified'"
+        values["@ROUTE_ARGS@"] = (f"--peer-writer-ip {peers['writer']} --peer-follower-ip {peers['follower']} "
+                                  f"--peer-port {peers['port']} --ack-encrypted-private-route")
     for key, value in values.items():
         script = script.replace(key, value)
     return script
@@ -2863,6 +2892,7 @@ def coordinator_main(args: Any) -> int:
             or (args.phase == "initial" and args.data_dir is not None)
             or (args.phase == "restart" and args.data_dir is None)):
         raise PersistentNodeError("coordinator_arguments_invalid")
+    peers = _lan_peers(live=True)
     coordinator_runtime_check(args.expected_source_digest)
     context = None
     identity = sock = listener = watchdog = None
@@ -2887,7 +2917,7 @@ def coordinator_main(args: Any) -> int:
                "physical_inspection": "operator_attested", "network_started": False})
         if args.role == "writer":
             if _coordinator_preparation_input(
-                    "After Surface says FOLLOWER_LISTENING, enter READY (public):", preparation_deadline) != "READY":
+                    "After the follower reports FOLLOWER_LISTENING, enter READY (public):", preparation_deadline) != "READY":
                 raise PersistentNodeError("coordinator_readiness_not_confirmed")
 
         # No socket, ledger access or fresh network session precedes this transition.
@@ -2922,7 +2952,7 @@ def coordinator_main(args: Any) -> int:
         if args.role == "follower":
             listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             listener.settimeout(max(0.001, deadline - time.monotonic()))
-            listener.bind((LAN_FOLLOWER_IP, LAN_PORT))
+            listener.bind((peers["follower"], LAN_PORT))
             listener.listen(1)
             _emit({"status": "FOLLOWER_LISTENING", "role": "follower"})
             sock, _ = listener.accept()
@@ -2931,8 +2961,8 @@ def coordinator_main(args: Any) -> int:
         else:
             sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             sock.settimeout(max(0.001, min(SOCKET_TIMEOUT_SECONDS, deadline - time.monotonic())))
-            sock.bind((LAN_WRITER_IP, 0))
-            sock.connect((LAN_FOLLOWER_IP, LAN_PORT))
+            sock.bind((peers["writer"], 0))
+            sock.connect((peers["follower"], LAN_PORT))
         result = _coordinator_connected(sock, identity, peer, context, args.data_dir, deadline)
         result["result"] = "COORDINATOR_PHASE_PASS"
     except (OSError, ValueError, EOFError):
@@ -3076,6 +3106,7 @@ def lan_main(args: Any, *, authentication: HandoffMaterial | None = None) -> int
     context = lan_context(args.session_id, args.session_start, args.phase, inventory["source_digest"])
     if not isinstance(authentication, HandoffMaterial):
         raise PersistentNodeError("lan_authentication_handoff_required")
+    peers = _lan_peers(live=True)
     secret = authentication.consume(args.role, context)
     remaining = min(PARENT_DEADLINE_SECONDS, context["started"] + LAN_SESSION_SECONDS - time.time())
     deadline = time.monotonic() + remaining
@@ -3087,18 +3118,18 @@ def lan_main(args: Any, *, authentication: HandoffMaterial | None = None) -> int
         if args.role == "follower":
             listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             listener.settimeout(max(0.001, deadline - time.monotonic()))
-            listener.bind((LAN_FOLLOWER_IP, LAN_PORT))
+            listener.bind((peers["follower"], LAN_PORT))
             listener.listen(1)
             sock, peer = listener.accept()
             _close_socket(listener)
             listener = None
-            if peer[0] != LAN_WRITER_IP:
+            if peer[0] != peers["writer"]:
                 raise PersistentNodeError("lan_peer_address_invalid")
         else:
             sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             sock.settimeout(min(SOCKET_TIMEOUT_SECONDS, max(0.001, deadline - time.monotonic())))
-            sock.bind((LAN_WRITER_IP, 0))
-            sock.connect((LAN_FOLLOWER_IP, LAN_PORT))
+            sock.bind((peers["writer"], 0))
+            sock.connect((peers["follower"], LAN_PORT))
         result = _lan_connected_run(sock, secret, context, args.role, args.data_dir, deadline)
         del secret
         _close_socket(sock)

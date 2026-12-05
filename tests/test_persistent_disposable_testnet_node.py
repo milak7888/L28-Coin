@@ -31,6 +31,24 @@ ROOT = Path(__file__).resolve().parents[1]
 IMPL_PATH = ROOT / "coin/persistent_disposable_testnet_node.py"
 
 
+@pytest.fixture(autouse=True)
+def enroll_fixture_lan(monkeypatch):
+    monkeypatch.setenv("L28_LAN_WRITER_IPV4", node.LAN_WRITER_IP)
+    monkeypatch.setenv("L28_LAN_FOLLOWER_IPV4", node.LAN_FOLLOWER_IP)
+    monkeypatch.setenv("L28_LAN_SSID", "fixture-ssid")
+
+
+@pytest.mark.parametrize("writer", [None, "", "127.0.0.1", "8.8.8.8", "100.64.0.1", node.LAN_FOLLOWER_IP])
+def test_live_lan_requires_enrolled_distinct_private_pair(monkeypatch, writer):
+    if writer is None:
+        monkeypatch.delenv("L28_LAN_WRITER_IPV4")
+    else:
+        monkeypatch.setenv("L28_LAN_WRITER_IPV4", writer)
+    monkeypatch.setattr(node.socket, "socket", lambda *a: pytest.fail("socket before validation"))
+    with pytest.raises(node.PersistentNodeError):
+        node._pair_open("follower", time.monotonic() + 5)
+
+
 @pytest.mark.parametrize("case", ["unknown", "source", "network", "genesis", "config", "origin",
     "links", "members", "external", "duplicate_port", "bool_port", "float_port", "small_port",
     "origin_listener", "expired", "future", "bool_version"])
@@ -42,7 +60,7 @@ def test_three_peer_bootstrap_fail_closed(case):
     elif case == "origin": boot["origin"] = "B"
     elif case == "links": boot["links"] = [["A", "C"], ["B", "C"]]
     elif case == "members": boot["nodes"]["D"] = boot["nodes"]["C"]
-    elif case == "external": boot["nodes"]["C"]["host"] = "100.106.219.67"
+    elif case == "external": boot["nodes"]["C"]["host"] = "100.64.10.4"
     elif case == "duplicate_port": boot["nodes"]["C"]["port"] = boot["nodes"]["B"]["port"]
     elif case in ("bool_port", "float_port", "small_port"):
         boot["nodes"]["B"]["port"] = {"bool_port": True, "float_port": 42828.0, "small_port": 80}[case]
@@ -395,29 +413,29 @@ def test_independent_spending_failed_identity_exchange_cleans(failure, monkeypat
 
 
 def _two_network_peers():
-    return node.peer_endpoints("10.28.1.10", "100.77.2.20", 42828)
+    return node.peer_endpoints("10.77.2.10", "100.64.20.20", 42828)
 
 
 def _two_network_argv():
-    return ["--peer-writer-ip", "10.28.1.10", "--peer-follower-ip", "100.77.2.20",
+    return ["--peer-writer-ip", "10.77.2.10", "--peer-follower-ip", "100.64.20.20",
             "--peer-port", "42828", "--ack-encrypted-private-route"]
 
 
 @pytest.mark.parametrize("writer,follower,port", [
-    ("10.28.1.10", "100.77.2.20", 42828), ("172.16.1.2", "192.168.2.3", 1024),
+    ("10.77.2.10", "100.64.20.20", 42828), ("172.16.1.2", "192.168.2.3", 1024),
     ("100.64.1.1", "100.127.2.2", 65535)])
 def test_two_network_valid_explicit_configuration(writer, follower, port):
     peers = node.peer_endpoints(writer, follower, port)
     assert peers == {"profile": node.PEER_PROFILE, "writer": writer, "follower": follower, "port": port}
-    assert node.LAN_WRITER_IP == "192.168.68.50" and node.LAN_FOLLOWER_IP == "192.168.68.54"
+    assert node.LAN_WRITER_IP == "10.77.0.10" and node.LAN_FOLLOWER_IP == "10.77.0.11"
 
 
 @pytest.mark.parametrize("field,value", [
     ("writer", "127.0.0.1"), ("writer", "0.0.0.0"), ("writer", "8.8.8.8"),
     ("writer", "169.254.1.1"), ("writer", "224.0.0.1"), ("writer", "::1"),
     ("writer", "::ffff:10.1.2.3"), ("writer", "host.local"), ("writer", "10.028.1.10"),
-    ("writer", " 10.28.1.10"), ("writer", "10.28.1.10;exit"), ("writer", None),
-    ("writer", 1234), ("writer", True), ("follower", "10.28.1.10"),
+    ("writer", " 10.77.2.10"), ("writer", "10.77.2.10;exit"), ("writer", None),
+    ("writer", 1234), ("writer", True), ("follower", "10.77.2.10"),
     ("follower", "100.128.1.1"), ("port", True), ("port", False), ("port", "42828"),
     ("port", 42828.0), ("port", 0), ("port", -1), ("port", 1023), ("port", 65536)])
 def test_two_network_invalid_configuration_fails_closed(field, value):
@@ -428,7 +446,7 @@ def test_two_network_invalid_configuration_fails_closed(field, value):
 
 
 @pytest.mark.parametrize("argv", [
-    ["--peer-writer-ip", "10.28.1.10"], ["--ack-encrypted-private-route"],
+    ["--peer-writer-ip", "10.77.2.10"], ["--ack-encrypted-private-route"],
     _two_network_argv()[:-1], _two_network_argv(),
     ["--lan", *_two_network_argv()], ["--coordinate", *_two_network_argv()],
     ["--offline-auth-handoff", *_two_network_argv()],
@@ -467,7 +485,7 @@ def test_two_network_certificate_context_and_public_records_bind_local_configura
             with pytest.raises(node.PersistentNodeError):
                 node._coordinator_record_peer(node._canonical_bytes(bad).decode(), identities[0], "initial", None)
         peers["writer"] = "10.28.1.99"
-        assert identities[0].endpoints["writer"] == "10.28.1.10", "caller mutated retained identity bindings"
+        assert identities[0].endpoints["writer"] == "10.77.2.10", "caller mutated retained identity bindings"
     finally:
         for identity in identities:
             identity.close()
@@ -524,7 +542,7 @@ def test_two_network_restart_rejects_changed_endpoint_configuration(tmp_path, mo
         assert (root / "session.json").read_bytes() == before and not (root / "running.lock").exists()
 
 
-@pytest.mark.parametrize("peer", ["10.28.1.10", "10.28.1.11"])
+@pytest.mark.parametrize("peer", ["10.77.2.10", "10.28.1.11"])
 def test_two_network_listener_scope_and_failure_cleanup_without_socket(peer, monkeypatch):
     peers = _two_network_peers()
     class FakeSocket:
@@ -556,8 +574,8 @@ def test_two_network_launcher_generation_uses_configured_scope_only(platform, ro
     assert node.main(["--print-launcher", "--launcher-platform", platform, "--role", role,
                       "--expected-source-digest", digest, *_two_network_argv()]) == 0
     script = capsys.readouterr().out
-    assert "192.168.68.50" not in script and "192.168.68.54" not in script and "uma" not in script
-    assert "10.28.1.10" in script and "100.77.2.20" in script and "--ack-encrypted-private-route" in script
+    assert "10.77.0.10" not in script and "10.77.0.11" not in script and "fixture-ssid" not in script
+    assert "10.77.2.10" in script and "100.64.20.20" in script and "--ack-encrypted-private-route" in script
     assert "--ack-private-lan" not in script and "@WRITER@" not in script and "@PORT@" not in script
     if platform == "mac":
         assert "ifconfig en0" not in script
@@ -565,7 +583,7 @@ def test_two_network_launcher_generation_uses_configured_scope_only(platform, ro
         assert syntax.returncode == 0, syntax.stderr
     else:
         assert "netsh wlan" not in script and "L28-TEMP-TWONET-42828" in script
-        assert "-LocalAddress 100.77.2.20 -RemoteAddress 10.28.1.10 -LocalPort 42828" in script
+        assert "-LocalAddress 100.64.20.20 -RemoteAddress 10.77.2.10 -LocalPort 42828" in script
 
 
 def test_two_network_actual_offline_coordinator_nondisclosure_and_cleanup(monkeypatch, capsys, caplog):
@@ -639,21 +657,21 @@ def test_endpoint_amendment_binds_context_certificate_and_rejects_retired_peer()
     from ipaddress import ip_address
 
     assert (node.LAN_WRITER_IP, node.LAN_FOLLOWER_IP, node.LAN_PORT) == (
-        "192.168.68.50", "192.168.68.54", 42828)
+        "10.77.0.10", "10.77.0.11", 42828)
     context = node.lan_context("c" * 32, int(time.time()), "initial",
                                node.lan_source_inventory()["source_digest"])
     assert (context["writer"], context["follower"], context["port"]) == (
-        "192.168.68.50", "192.168.68.54", 42828)
+        "10.77.0.10", "10.77.0.11", 42828)
     identities = [node.MemoryTLSIdentity(role) for role in ("writer", "follower")]
     try:
-        for identity, address in zip(identities, ("192.168.68.50", "192.168.68.54")):
+        for identity, address in zip(identities, ("10.77.0.10", "10.77.0.11")):
             san = identity.certificate.extensions.get_extension_for_class(
                 x509.SubjectAlternativeName).value
             assert san.get_values_for_type(x509.IPAddress) == [ip_address(address)]
         with pytest.raises(node.PersistentNodeError, match="^tls_peer_binding_invalid$"):
             node.PinnedTLSHandoff(identities[0], identities[1].pin, context,
-                                  "192.168.68.75")
-        retired = dict(context, follower="192.168.68.75")
+                                  "10.77.0.12")
+        retired = dict(context, follower="10.77.0.12")
         with pytest.raises(node.PersistentNodeError):
             node._handoff_context(retired)
     finally:
@@ -881,7 +899,7 @@ def test_handoff_follower_also_requires_the_exact_writer_pin():
 
 
 @pytest.mark.parametrize("field,value", [("source_digest", "0" * 64), ("version", True),
-                                        ("writer", "192.168.68.51"), ("started", True)])
+                                        ("writer", "10.77.0.13"), ("started", True)])
 def test_handoff_context_requires_real_source_and_exact_types(field, value):
     context = node.lan_context("e" * 32, int(time.time()), "initial",
                               node.lan_source_inventory()["source_digest"])
@@ -1059,7 +1077,7 @@ def test_coordinator_negative_paths_fail_closed_and_dispose_resources(case, code
 
 @pytest.mark.parametrize("field,value", [("profile", "other"), ("role", "follower"),
     ("pin", "not-a-pin"), ("source_digest", "0" * 64), ("extra", True),
-    ("started", True), ("writer", "192.168.68.51"), ("network", "OTHER")])
+    ("started", True), ("writer", "10.77.0.13"), ("network", "OTHER")])
 def test_coordinator_enrollment_has_exact_public_bindings(field, value):
     context = node.lan_context("c" * 32, int(time.time()), "initial",
                                node.lan_source_inventory()["source_digest"])
@@ -1734,7 +1752,7 @@ def test_auto_pair_public_transport_is_not_approval(case, prepared_records, monk
         if sock.role == "follower" and "enrollment" in value:
             if case == "wrong-source": value["enrollment"]["source_digest"] = "0" * 64
             if case == "wrong-role": value["enrollment"]["role"] = "writer"
-            if case == "wrong-endpoint": value["enrollment"]["writer"] = "192.168.68.51"
+            if case == "wrong-endpoint": value["enrollment"]["writer"] = "10.77.0.13"
             if case == "substituted": value["enrollment"]["certificate_der"] = "00"
         if case == "mismatch" and sock.role == "follower" and "fingerprint" in value:
             value["fingerprint"] = "0" * 64
@@ -1823,8 +1841,8 @@ def test_auto_pair_launcher_is_public_and_does_not_start_runtime(platform, role,
             assert result.returncode == 0,result.stderr
         assert 'pgrep -P "$l28Parent"' in script and "MAC_CLEANUP_VERIFIED" in script
     else:
-        assert "-Profile Private" in script and "-LocalAddress 192.168.68.54" in script
-        assert "-RemoteAddress 192.168.68.50 -LocalPort 42828" in script
+        assert "-Profile Private" in script and "-LocalAddress 10.77.0.11" in script
+        assert "-RemoteAddress 10.77.0.10 -LocalPort 42828" in script
         assert "finally" in script and "Remove-NetFirewallRule" in script and "ParentProcessId -eq $PID" in script
 
 
@@ -1858,7 +1876,7 @@ def test_auto_pair_peer_approval_wait_is_certificate_bounded_not_ten_seconds(app
 
 
 @pytest.mark.parametrize("address,accept_error", [(node.LAN_WRITER_IP, False),
-    ("192.168.68.51", False), (node.LAN_WRITER_IP, True)])
+    ("10.77.0.13", False), (node.LAN_WRITER_IP, True)])
 def test_auto_pair_listener_is_scoped_restartable_and_closed_on_failure(address, accept_error, monkeypatch):
     class Socket:
         def __init__(self): self.closed, self.options, self.bound = False, [], None
@@ -2559,3 +2577,14 @@ def test_protected_economics_and_history_constants_are_unchanged():
     assert L28_HISTORICAL_MINED == 2_824_584
     assert L28_HISTORICAL_LAST_ENTRY == 100_877
     assert L28_NEXT_HEIGHT_AFTER_CHECKPOINT == 100_878
+
+
+@pytest.mark.parametrize("ssid", ["", "example[1]", "test';exit"])
+def test_lan_launcher_rejects_unenrolled_or_unsafe_ssid(monkeypatch, capsys, ssid):
+    monkeypatch.setenv("L28_LAN_SSID", ssid)
+    digest = node.lan_source_inventory()["source_digest"]
+    assert node.main(["--print-launcher", "--role", "follower", "--launcher-platform", "windows",
+                      "--ack-private-lan", "--expected-source-digest", digest]) == 1
+    captured = capsys.readouterr()
+    assert "operator_lan_ssid_required" in captured.err
+    assert not captured.out

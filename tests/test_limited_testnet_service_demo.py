@@ -71,7 +71,7 @@ def _parties():
 def test_rfc1918_validation_rejects_loopback_public_and_unspecified():
     assert demo.classify_private_ipv4("10.1.2.3") == "10.1.2.3"
     assert demo.classify_private_ipv4("172.16.5.5") == "172.16.5.5"
-    assert demo.classify_private_ipv4("192.168.1.108") == "192.168.1.108"
+    assert demo.classify_private_ipv4("10.77.1.20") == "10.77.1.20"
     for host, code in (
         ("127.0.0.1", "loopback_rejected"),
         ("127.0.0.2", "loopback_rejected"),
@@ -101,7 +101,7 @@ def test_distinct_allowlist_and_single_endpoint_blocker():
         demo.enforce_allowlisted_peer("10.0.0.4", "10.0.0.5")
     assert demo.enforce_allowlisted_peer("10.1.1.1", "10.1.1.1") == "10.1.1.1"
     with pytest.raises(demo.LimitedTestnetError, match=demo.ENDPOINT_BLOCKER):
-        demo.select_distinct_endpoints(["127.0.0.1", "192.168.1.108", "8.8.8.8"])
+        demo.select_distinct_endpoints(["127.0.0.1", "10.77.1.20", "8.8.8.8"])
     chosen = demo.select_distinct_endpoints(["127.0.0.1", "10.0.0.8", "192.168.9.9"])
     assert chosen == ("10.0.0.8", "192.168.9.9")
 
@@ -328,16 +328,16 @@ def test_explicit_provider_port_binding_and_clean_accept_timeout(monkeypatch, ca
         raise demo.LimitedTestnetError("listener_failed")
 
     monkeypatch.setattr(demo, "open_provider_listener", _record)
-    parent_argv = demo._argv("provider", "192.168.1.129", "192.168.1.138")
+    parent_argv = demo._argv("provider", "10.77.1.21", "10.77.1.22")
     assert "--port" not in parent_argv
-    code = demo.provider_main("192.168.1.138", "192.168.1.129")
+    code = demo.provider_main("10.77.1.22", "10.77.1.21")
     assert code == 1
     assert seen == {
-        "host": "192.168.1.138",
+        "host": "10.77.1.22",
         "port": 0,
         "accept_timeout": demo.SOCKET_TIMEOUT_SECONDS,
     }
-    code = demo.provider_main("192.168.1.138", "192.168.1.129", 28428)
+    code = demo.provider_main("10.77.1.22", "10.77.1.21", 28428)
     assert code == 1
     assert seen["port"] == 28428
     assert seen["accept_timeout"] == 0.05

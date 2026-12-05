@@ -5,7 +5,10 @@ from collections import defaultdict
 from hashlib import sha256
 from json import JSONEncoder
 
+import re
+
 from coin import offline_consensus_vectors as vectors
+from coin.tx_validation import FINAL_DESCRIPTOR_PIN, HYBRID_PIN, PRIVATE_TRIAL_PIN
 
 FIELD_TYPES = {
     "profile": str, "network": str, "policy": str, "checkpoint": str,
@@ -15,11 +18,21 @@ FIELD_TYPES = {
 
 
 def verify_header(header, history, checkpoint):
-    if type(header) is not dict or header.keys() != FIELD_TYPES.keys():
+    if checkpoint.get("id") == FINAL_DESCRIPTOR_PIN:
+        from coin.v2_production_specification import require_pinned_anchor
+        require_pinned_anchor(checkpoint)
+    atom = "atoms_per_l28" in checkpoint
+    fields = {**FIELD_TYPES, "fee_recipient": str} if atom else FIELD_TYPES
+    if type(header) is not dict or header.keys() != fields.keys():
         raise vectors.Rejected("malformed_header")
-    for field, required_type in FIELD_TYPES.items():
+    for field, required_type in fields.items():
         if type(header[field]) is not required_type:
             raise vectors.Rejected("malformed_header")
+    if "atoms_per_l28" in checkpoint:
+        recipient = header.get("fee_recipient")
+        pattern = r"L28H1[0-9a-f]{64}" if checkpoint.get("id") in (FINAL_DESCRIPTOR_PIN, HYBRID_PIN, PRIVATE_TRIAL_PIN) else r"L28[0-9a-f]{40}"
+        if type(recipient) is not str or re.fullmatch(pattern, recipient) is None:
+            raise vectors.Rejected("invalid_fee_recipient")
     if header["nonce"] < 0 or header["nonce"].bit_length() > 64:
         raise vectors.Rejected("malformed_header")
     actual_context = (header["profile"], header["network"],
@@ -40,12 +53,17 @@ def verify_header(header, history, checkpoint):
         raise vectors.Rejected("invalid_timestamp")
 
     target = previous["target"]
-    if previous["height"] > 0 and previous["height"] % vectors.WINDOW == 0:
-        observed = previous["timestamp"] - ancestry[-vectors.WINDOW][0]["timestamp"]
-        expected = vectors.INTERVAL * (vectors.WINDOW - 1)
+    window = checkpoint["window"] if atom else vectors.WINDOW
+    interval = checkpoint["interval"] if atom else vectors.INTERVAL
+    minimum = checkpoint["min_target"] if atom else vectors.MIN_TARGET
+    maximum = checkpoint["max_target"] if atom else vectors.MAX_TARGET
+    progress = len(history) if atom else previous["height"]
+    if progress >= window and progress % window == 0:
+        observed = previous["timestamp"] - ancestry[-window][0]["timestamp"]
+        expected = interval * (window - 1)
         span = sorted((observed, expected // 4, expected * 4))[1]
         adjusted, _ = divmod(span * target, expected)
-        target = sorted((adjusted, vectors.MIN_TARGET, vectors.MAX_TARGET))[1]
+        target = sorted((adjusted, minimum, maximum))[1]
     if target != header["target"]:
         raise vectors.Rejected("wrong_target")
 

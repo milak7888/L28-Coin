@@ -70,8 +70,7 @@ approval. No canonical currency or production signing was used.
 After separate activation approval, pass the same explicitly approved
 certificate-valid HTTPS origin to both `--developer-endpoint` and
 `--developer-private-origin`. Include the exact port when non-default.
-The configured DNS hostname must resolve exclusively to Mac
-100.66.229.15 on every request. Keep certificate and provider-pin options.
+Set L28_PRIVATE_ORIGIN_IPV4 locally to the enrolled shared-space IPv4 address. The configured DNS hostname must resolve exclusively to that address on every request. The physical edge also requires distinct L28_PRIVATE_CLIENT_IPV4 and L28_PRIVATE_ORIGIN_HOST enrollment. Keep certificate and provider-pin options.
 This mode cannot be combined with `--developer-loopback-test`. No private
 origin is assumed or enrolled by this amendment.
 
@@ -139,7 +138,7 @@ the release and logs.
 #### Approved-host procedure
 
 These are the commands for a separately authorized activation. Verify the
-Droplet ID, public IPv4 assignment, hostname, certificate SAN and lifetime,
+host identity, public IPv4 assignment, hostname, certificate SAN and lifetime,
 source address of each independently operated requester, enrolled leaves,
 independent provider pin, capacity, ownership, ingress and empty ports before
 installation. Preserve the prior release, and keep the provider reachable
@@ -165,7 +164,7 @@ python -B -m coin.public_testnet_service_demo --role beta-provider \
 
 ```sh
 python -B -m coin.developer_mtls_edge --public-beta \
-  --bind-ip "$VERIFIED_PUBLIC_IPV4" --bind-port 8443 --hostname testnet.l28coin.com \
+  --bind-ip "$VERIFIED_PUBLIC_IPV4" --bind-port 8443 --hostname "$APPROVED_DNS_HOSTNAME" \
   --server-cert "$EDGE_CERT" --server-key "$EDGE_KEY" --client-ca "$CLIENT_CA" \
   --beta-config "$ENROLLMENT" --beta-origin-token "$ORIGIN_CREDENTIAL" \
   --beta-run-marker "$EDGE_RUN_MARKER"
@@ -179,7 +178,7 @@ corresponding enrolled disposable payer key.
 
 ```sh
 python -B -m coin.two_agent_service_external_access_demo --runtime mcp \
-  --developer-endpoint https://testnet.l28coin.com:8443 \
+  --developer-endpoint "$APPROVED_HTTPS_ORIGIN" \
   --expected-provider-key "$INDEPENDENT_PROVIDER_PIN" \
   --developer-client-cert "$CLIENT_CERT" --developer-client-key "$CLIENT_KEY" \
   --developer-beta-payer-key "$DISPOSABLE_PAYER_KEY"

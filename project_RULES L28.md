@@ -298,7 +298,7 @@ Known Critical/High findings involving secret exposure, unauthorized signing, Pr
 
 ## Repo Isolation
 Only repo:
-Local: `/Users/pjaydondup/Projects/L28-Coin`
+Local: `the operator-selected L28 checkout`
 Remote: `https://github.com/milak7888/L28-Coin.git`
 Public: `milak7888/L28-Coin`
 

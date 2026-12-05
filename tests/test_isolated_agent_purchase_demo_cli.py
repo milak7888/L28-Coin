@@ -9,6 +9,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -29,7 +30,7 @@ from coin.uaii_json import canon_uaii
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PYTHON = "/Users/pjaydondup/.pyenv/versions/l28-env/bin/python"
+PYTHON = sys.executable
 
 
 def _run_main(argv: list[str]) -> tuple[int, str, str]:

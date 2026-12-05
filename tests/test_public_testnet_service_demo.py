@@ -639,7 +639,7 @@ def test_public_endpoint_rejects_localhost_and_lan():
     with pytest.raises(demo.PublicTestnetError, match="localhost_request_path"):
         demo.require_public_https_endpoint("https://localhost/purchase")
     with pytest.raises(demo.PublicTestnetError, match="direct_lan_request_path"):
-        demo.require_public_https_endpoint("https://192.168.1.138/purchase")
+        demo.require_public_https_endpoint("https://10.77.1.22/purchase")
     with pytest.raises(demo.PublicTestnetError, match="direct_lan_request_path"):
         demo.require_public_https_endpoint("https://10.0.0.2/purchase")
     assert demo.require_public_https_endpoint("https://l28-public.example/purchase") == "https://l28-public.example/purchase"
@@ -1029,7 +1029,7 @@ def test_summary_artifact_input_and_service_substitution_reject():
         demo.verify_purchase_artifacts({}, input_text=SUMMARY_INPUT, service_id=SUMMARY_ID)
 
 
-@pytest.mark.parametrize('endpoint', ['http://192.168.68.54:42828', 'https://127.0.0.1:12345', 'http://localhost:12345', 'http://user@127.0.0.1:12345'])
+@pytest.mark.parametrize('endpoint', ['http://10.77.0.11:42828', 'https://127.0.0.1:12345', 'http://localhost:12345', 'http://user@127.0.0.1:12345'])
 def test_local_example_cannot_contact_other_hosts_or_downgrade_public_requester(endpoint):
     with pytest.raises(demo.PublicTestnetError, match='local_endpoint_invalid'):
         demo.http_exchange(endpoint, 'GET', demo.DISCOVERY_PATH, None, 0.1, allow_local_harness=True)
@@ -1248,17 +1248,18 @@ def test_developer_mcp_signed_fixture_roundtrip_without_payment(monkeypatch):
 
 
 @pytest.mark.parametrize("origin,answers,loopback,error", [
-    (None, {"100.66.229.15"}, False, "developer_route_invalid"),
+    (None, {"100.64.10.1"}, False, "developer_route_invalid"),
     (None, {"127.0.0.1"}, False, "developer_route_invalid"),
     (None, {"169.254.10.1"}, False, "developer_route_invalid"),
-    (None, {"224.0.0.1", "100.66.229.15"}, False, "developer_route_invalid"),
+    (None, {"224.0.0.1", "100.64.10.1"}, False, "developer_route_invalid"),
     ("https://different.invalid", set(), False, "developer_private_origin_invalid"),
     ("https://edge.invalid:8443", set(), False, "developer_private_origin_invalid"),
-    ("https://edge.invalid", {"100.66.229.16"}, False, "developer_route_invalid"),
-    ("https://edge.invalid", {"100.66.229.15", "8.8.8.8"}, False, "developer_route_invalid"),
+    ("https://edge.invalid", {"100.64.10.3"}, False, "developer_route_invalid"),
+    ("https://edge.invalid", {"100.64.10.1", "8.8.8.8"}, False, "developer_route_invalid"),
     ("https://edge.invalid", set(), True, "developer_loopback_required"),
 ])
 def test_developer_private_origin_rejects_before_connect(monkeypatch, origin, answers, loopback, error):
+    monkeypatch.setenv("L28_PRIVATE_ORIGIN_IPV4", "100.64.10.1")
     import ssl
 
     monkeypatch.setattr(demo, "_developer_resolve", lambda *_: answers)
@@ -1276,11 +1277,12 @@ def test_developer_private_origin_rejects_before_connect(monkeypatch, origin, an
     ("redirect", "request_rejected"),
 ])
 def test_developer_private_origin_pins_socket_and_keeps_tls_name(monkeypatch, mode, error):
+    monkeypatch.setenv("L28_PRIVATE_ORIGIN_IPV4", "100.64.10.1")
     import ssl
     from types import SimpleNamespace
 
     ctx = ssl.create_default_context()
-    answers = iter([{"100.66.229.15"}, {"8.8.8.8"}])
+    answers = iter([{"100.64.10.1"}, {"8.8.8.8"}])
     calls = []
     monkeypatch.setattr(demo, "_developer_resolve", lambda *_: next(answers))
     transport = SimpleNamespace(settimeout=lambda _: None, connect=calls.append, close=lambda: None)
@@ -1312,7 +1314,7 @@ def test_developer_private_origin_pins_socket_and_keeps_tls_name(monkeypatch, mo
         demo.purchase_developer_summary("https://edge.invalid", "Offline fixture.",
             expected_provider_key="a" * 64, tls_context=ctx,
             approved_private_origin="https://edge.invalid")
-    assert calls == [("100.66.229.15", 443)]
+    assert calls == [("100.64.10.1", 443)]
 
 
 def test_beta_store_markers_and_exact_enrollment(tmp_path):
@@ -1404,3 +1406,14 @@ def test_beta_native_windows_credential_permissions_and_junction(tmp_path):
                        check=True, capture_output=True)
         with pytest.raises(demo.PublicTestnetError, match="beta_credential_not_private"):
             demo._read_beta_credential(credential, 9)
+
+
+@pytest.mark.parametrize("pin", [None, "127.0.0.1", "192.0.2.1", "8.8.8.8", "host.invalid"])
+def test_private_origin_requires_enrolled_shared_address(monkeypatch, pin):
+    from coin.public_testnet_service_demo import _enrolled_shared_ipv4, PublicTestnetError
+    if pin is None:
+        monkeypatch.delenv("L28_PRIVATE_ORIGIN_IPV4", raising=False)
+    else:
+        monkeypatch.setenv("L28_PRIVATE_ORIGIN_IPV4", pin)
+    with pytest.raises(PublicTestnetError, match="developer_private_enrollment_invalid"):
+        _enrolled_shared_ipv4("L28_PRIVATE_ORIGIN_IPV4")

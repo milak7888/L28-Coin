@@ -8,6 +8,7 @@ import http.client
 import ipaddress
 import json
 import math
+import os
 import re
 import secrets
 import socket
@@ -19,14 +20,12 @@ from pathlib import Path
 
 from coin.public_testnet_service_demo import (
     BETA_ORIGIN_TOKEN, BETA_PAYER, BETA_SESSION, _beta_clean_run, _beta_stop_signal,
-    load_beta_config, read_beta_credential,
+    _enrolled_shared_ipv4, load_beta_config, read_beta_credential,
     DISCOVERY_PATH, HELLO_PATH, SESSION_PATH, PublicTestnetError,
     _DeveloperSocketDeadline, parse_frame, public_testnet_binding,
 )
 
-MAC = "100.66.229.15"
-CLIENT = "100.98.56.15"
-HOST = "pjay.tail8ba219.ts.net"
+HOST = "localhost"
 LOOPBACK = "127.0.0.1"
 MAX_BODY = 65536
 MAX_HEADERS = 8192
@@ -393,7 +392,15 @@ def main(argv=None):
     elif args.physical or args.physical_single_purchase:
         if args.upstream_port is not None:
             parser.error("physical mode uses fixed upstream port 28429")
-        bind, port, source, upstream_port = MAC, 8443, CLIENT, 28429
+        try:
+            bind = _enrolled_shared_ipv4("L28_PRIVATE_ORIGIN_IPV4")
+            source = _enrolled_shared_ipv4("L28_PRIVATE_CLIENT_IPV4")
+            hostname = _dns_hostname(os.environ.get("L28_PRIVATE_ORIGIN_HOST", ""))
+            if bind == source:
+                raise ValueError("distinct private peers required")
+        except (ValueError, PublicTestnetError) as exc:
+            parser.error(str(exc))
+        port, upstream_port = 8443, 28429
     else:
         if args.upstream_port is None or not 1 <= args.upstream_port <= 65535:
             parser.error("loopback mode requires a valid upstream port")

@@ -1,0 +1,186 @@
+{
+  "artifacts": {
+    "l28-candidate-2.0.0rc5-linux-arm64-cp311.zip": "a3396f2a0d9edcf2d04d97320dc2ae0b5c05a6e589ca933c380436fcbe42a552",
+    "l28-candidate-2.0.0rc5-macos-arm64-cp311.zip": "0644cae75f1c6a8eba2d9fd378d3376830d54d659fa8227cf2955d73980f593c",
+    "l28_independent_rc-2.0.0rc5-py3-none-any.whl": "9a44c0813664305dff17bbb99ac95e4a2844062aff0cc49e1decf0fa8d4bbaa1"
+  },
+  "base": "4135679c2fccfbbf428eb8a5ff403c746879e107",
+  "builds": 2,
+  "coverage": "321-block enrolled pagination used genuine policy-review proofs and an in-memory request transport. No fresh proof or signature was created in the new domain.",
+  "installation_count": {
+    "linux_arm64": 1,
+    "macos_arm64": 1
+  },
+  "installations": {
+    "linux": {
+      "anchor": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+      "atoms_per_l28": 1000000,
+      "audit": {
+        "blocks": 25,
+        "full_replay_agrees": true,
+        "state_sha256": "3b1efad37230d2fad6c2f2f7d6d9119fee7d81525fb1d80215bdda1423c25fa4",
+        "tip": "3a6d9c36cca9e5c282519bf900b0d193b5f1ce7c3057dc723eb1346528409d77"
+      },
+      "components": [
+        "coin.v2_peer_network",
+        "coin.v2_channel_wallet",
+        "coin.v2_commerce_wallet",
+        "coin.v2_native_commerce",
+        "coin.v2_channel_observer"
+      ],
+      "delivery_sha256": "e043cf208b60b466bfe16a5d2ca4cd843805b4c536fcc09545c5917895d8135e",
+      "dispute": "closed_matching_certificate",
+      "escrow": 0,
+      "final_operation": "finalize",
+      "hybrid": {
+        "audit": {
+          "blocks": 302,
+          "full_replay_agrees": true,
+          "state_sha256": "5e0d05e58ecca9f505541d60d419a313683a25db0870840e739daec2885a0732",
+          "tip": "19fa60760fb18c168553416c6e37538dc073b52d44ee5fcf166456b620f200ce"
+        },
+        "rejected_foreign_store": true,
+        "rejected_public_peering": true,
+        "trial_anchor": "f14a05677392e768a0893ff2054468b4ef45bc865434a5e3aac3d633ddaecf0f"
+      },
+      "machine": "aarch64",
+      "missing_witness_resume_rejected": true,
+      "mixed_store_rejected": true,
+      "mixed_unit_quote_rejected": true,
+      "network": "L28-V2-DISPOSABLE-ATOMS-01",
+      "payment_id": "be3160aace510528e63d554c6d71481dca776f851b27f22b5b2904cf91d44768",
+      "production_locked": true,
+      "profile": "l28/v2-payment-economics/1",
+      "public_peers_default_disabled": true,
+      "python": "3.11.18",
+      "receipt_id": "282c1ee32352fc7c4b638edefacaa9b0b6e18404368aa19ad09c16faab5d33eb",
+      "review": {
+        "anchor": "7608199c54d998aa3fed5d11dcd43796874e9881aabbfd4aee164754df1a94dd",
+        "audit": {
+          "blocks": 322,
+          "full_replay_agrees": true,
+          "state_sha256": "0f12050760ed29d77424be47113c3b0faf757200255a27eeb723ade961b5b323",
+          "tip": "1343c3145869f3a05b76d87b65caf9477cb2593435673de6dcb09f32f30e8168"
+        },
+        "dispute": "closed_matching_certificate",
+        "escrow": 0,
+        "last_operation": "finalize",
+        "payment_id": "4dcfb7a0a06c7802bf8224017241f5671564c0aadbb44a6484153fc3ea92fec1",
+        "receipt_id": "0919905a534f6618cc233fadcb618a1198936777e21aaf210e6cd4a6c9c61e5a"
+      },
+      "system": "Linux",
+      "trial": {
+        "anchor": "f14a05677392e768a0893ff2054468b4ef45bc865434a5e3aac3d633ddaecf0f",
+        "export_restricted": true,
+        "foreign_block_rejected": true,
+        "foreign_payment_rejected": true,
+        "store_unchanged": true,
+        "wrong_grant_owner_rejected": true
+      },
+      "verified_installed_files": 47,
+      "witness_reconciled": false
+    },
+    "mac": {
+      "anchor": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+      "atoms_per_l28": 1000000,
+      "audit": {
+        "blocks": 25,
+        "full_replay_agrees": true,
+        "state_sha256": "3b1efad37230d2fad6c2f2f7d6d9119fee7d81525fb1d80215bdda1423c25fa4",
+        "tip": "3a6d9c36cca9e5c282519bf900b0d193b5f1ce7c3057dc723eb1346528409d77"
+      },
+      "components": [
+        "coin.v2_peer_network",
+        "coin.v2_channel_wallet",
+        "coin.v2_commerce_wallet",
+        "coin.v2_native_commerce",
+        "coin.v2_channel_observer"
+      ],
+      "delivery_sha256": "e043cf208b60b466bfe16a5d2ca4cd843805b4c536fcc09545c5917895d8135e",
+      "dispute": "closed_matching_certificate",
+      "escrow": 0,
+      "final_operation": "finalize",
+      "hybrid": {
+        "audit": {
+          "blocks": 302,
+          "full_replay_agrees": true,
+          "state_sha256": "5e0d05e58ecca9f505541d60d419a313683a25db0870840e739daec2885a0732",
+          "tip": "19fa60760fb18c168553416c6e37538dc073b52d44ee5fcf166456b620f200ce"
+        },
+        "rejected_foreign_store": true,
+        "rejected_public_peering": true,
+        "trial_anchor": "f14a05677392e768a0893ff2054468b4ef45bc865434a5e3aac3d633ddaecf0f"
+      },
+      "machine": "arm64",
+      "missing_witness_resume_rejected": true,
+      "mixed_store_rejected": true,
+      "mixed_unit_quote_rejected": true,
+      "network": "L28-V2-DISPOSABLE-ATOMS-01",
+      "payment_id": "be3160aace510528e63d554c6d71481dca776f851b27f22b5b2904cf91d44768",
+      "production_locked": true,
+      "profile": "l28/v2-payment-economics/1",
+      "public_peers_default_disabled": true,
+      "python": "3.11.9",
+      "receipt_id": "282c1ee32352fc7c4b638edefacaa9b0b6e18404368aa19ad09c16faab5d33eb",
+      "review": {
+        "anchor": "7608199c54d998aa3fed5d11dcd43796874e9881aabbfd4aee164754df1a94dd",
+        "audit": {
+          "blocks": 322,
+          "full_replay_agrees": true,
+          "state_sha256": "0f12050760ed29d77424be47113c3b0faf757200255a27eeb723ade961b5b323",
+          "tip": "1343c3145869f3a05b76d87b65caf9477cb2593435673de6dcb09f32f30e8168"
+        },
+        "dispute": "closed_matching_certificate",
+        "escrow": 0,
+        "last_operation": "finalize",
+        "payment_id": "4dcfb7a0a06c7802bf8224017241f5671564c0aadbb44a6484153fc3ea92fec1",
+        "receipt_id": "0919905a534f6618cc233fadcb618a1198936777e21aaf210e6cd4a6c9c61e5a"
+      },
+      "system": "Darwin",
+      "trial": {
+        "anchor": "f14a05677392e768a0893ff2054468b4ef45bc865434a5e3aac3d633ddaecf0f",
+        "export_restricted": true,
+        "foreign_block_rejected": true,
+        "foreign_payment_rejected": true,
+        "store_unchanged": true,
+        "wrong_grant_owner_rejected": true
+      },
+      "verified_installed_files": 47,
+      "witness_reconciled": false
+    }
+  },
+  "limits_consumed": {
+    "application_signatures": 0,
+    "downloads": 0,
+    "network_sessions": 0,
+    "nonce_trials": 0,
+    "payments": 0
+  },
+  "manifest_sha256": "5d0ca034a3caa51f33679ea8ed87bc57f8af6c8f4130e79fae1145261143d3f3",
+  "physical": {
+    "acceptance": "BLOCKED_EXTERNAL_DEPENDENCY",
+    "authorized": false,
+    "classical_application": 18,
+    "composite": 8,
+    "consumed": false,
+    "live_ssh_forward_verified": false,
+    "maximum_nonce_trials": 328704,
+    "positive_private_trial_commerce_verified": false,
+    "primitive_application": 34,
+    "templates": 321
+  },
+  "rebuilds_byte_identical": true,
+  "review": {
+    "independently_audited": false,
+    "method": "Manual consolidated source and installed-artifact review",
+    "prior_security_plugin_failure_disclosed": true,
+    "scoped_blocking_findings": 0
+  },
+  "status": "SCOPED_OFFLINE_PASS",
+  "test_results": {
+    "affected_regressions": 70,
+    "enrolled_sync_321_public_policy_blocks": 1,
+    "private_profile": 9
+  },
+  "trial_anchor": "f14a05677392e768a0893ff2054468b4ef45bc865434a5e3aac3d633ddaecf0f"
+}

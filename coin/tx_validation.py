@@ -4,7 +4,8 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, Optional, Tuple
 
 log = logging.getLogger("l28.tx_validation")
@@ -30,6 +31,21 @@ RESERVED_SENDERS = {"COINBASE", "__MINT__"}
 _TX_ID_EXCLUDED_FIELDS = frozenset({"id", "_builder"})
 
 
+# Review-only pin. Changing the descriptor requires another operator decision.
+REVIEW_DESCRIPTOR_SHA256 = "91fbf5b67dc4056d093b06d0e287bbff3a772ee4117a710af4b878ee0b8dd6a1"
+FINAL_DESCRIPTOR_PIN = "884485eaed633ee57401e588d6cdca418a15db773ab6601ed7099cfe2767078e"
+OPENING_MIGRATION = "l28/v2-production/opening-migration/1"
+REVIEW_NETWORK = "L28-V2-PRODUCTION-01"
+QUARANTINE_NETWORK = "L28-V2-INTEGRATED-POLICY-REVIEW-01"
+QUARANTINE_PIN = "7608199c54d998aa3fed5d11dcd43796874e9881aabbfd4aee164754df1a94dd"
+
+
+PRIVATE_TRIAL_NETWORK = "L28-V2-HYBRID-PRIVATE-TRIAL-01"
+PRIVATE_TRIAL_PIN = "f14a05677392e768a0893ff2054468b4ef45bc865434a5e3aac3d633ddaecf0f"
+HYBRID_NETWORK = "L28-V2-HYBRID-OWNERSHIP-01"
+HYBRID_PIN = "7bae4f7392b5070ef7d9be7919cedc99baea079781fbbfd51477747654304f7f"
+
+
 @dataclass(frozen=True)
 class TxPolicy:
     """
@@ -38,6 +54,43 @@ class TxPolicy:
     require_signatures: bool = False
     max_tx_amount: int = 10_000_000_000
     min_tx_amount: int = 1
+    disposable_atom_profile: bool = False
+    review_descriptor_sha256: Optional[str] = None
+    review_parent: Optional[str] = None
+    review_nonce_spent: Optional[Callable[[str, str], bool]] = field(default=None, repr=False, compare=False)
+
+    @classmethod
+    def for_final_specification(cls, descriptor, *, parent, nonce_spent=None):
+        return cls._from_pinned_descriptor(descriptor, FINAL_DESCRIPTOR_PIN, parent, nonce_spent)
+
+    @classmethod
+    def for_production_review(cls, descriptor, *, parent, nonce_spent=None):
+        return cls._from_pinned_descriptor(descriptor, REVIEW_DESCRIPTOR_SHA256, parent, nonce_spent)
+
+    @classmethod
+    def for_private_trial(cls, descriptor, *, parent, nonce_spent=None):
+        return cls._from_pinned_descriptor(descriptor, PRIVATE_TRIAL_PIN, parent, nonce_spent)
+
+    @classmethod
+    def for_hybrid(cls, descriptor, *, parent, nonce_spent=None):
+        return cls._from_pinned_descriptor(descriptor, HYBRID_PIN, parent, nonce_spent)
+
+    @classmethod
+    def for_quarantine(cls, descriptor, *, parent, nonce_spent=None):
+        return cls._from_pinned_descriptor(descriptor, QUARANTINE_PIN, parent, nonce_spent)
+
+    @classmethod
+    def _from_pinned_descriptor(cls, descriptor, expected, parent, nonce_spent):
+        from .v2_payment_units import MAX_ATOMS
+        raw = json.dumps(descriptor, sort_keys=True, separators=(",", ":"),
+                         ensure_ascii=False, allow_nan=False).encode("utf-8")
+        pin = hashlib.sha256(raw).hexdigest()
+        if pin != expected:
+            raise ValueError("wrong_review_descriptor")
+        if type(parent) is not str or not re.fullmatch("[0-9a-f]{64}", parent):
+            raise ValueError("invalid_review_parent")
+        return cls(require_signatures=True, max_tx_amount=MAX_ATOMS,
+                   review_descriptor_sha256=pin, review_parent=parent, review_nonce_spent=nonce_spent)
 
 
 def strict_protocol_int(value: Any, *, field: str) -> Tuple[Optional[int], Optional[str]]:
@@ -174,7 +227,7 @@ def validate_transaction(
     now_ts: Optional[int] = None,
     current_issued_lookup: Optional[Callable[[], int]] = None,
     current_height_lookup: Optional[Callable[[], int]] = None,
-    network: str = "MAIN",
+    network: Optional[str] = None,
 ) -> Tuple[bool, str, str]:
     """
     Returns: (ok, tx_id, reason)
@@ -189,14 +242,91 @@ def validate_transaction(
     if id_err is not None or not tx_id:
         return False, tx_id or "", id_err or "tx_id_unavailable"
 
+    pol = policy or TxPolicy()
+    review = getattr(pol, "review_descriptor_sha256", None)
+    migration = tx.get("type") == OPENING_MIGRATION
+    if migration and review != FINAL_DESCRIPTOR_PIN:
+        return False, tx_id, "wrong_migration_policy"
     # replay guard (canonical id)
     try:
-        if callable(seen_tx_lookup) and bool(seen_tx_lookup(tx_id)):
+        seen = seen_tx_lookup(tx_id) if callable(seen_tx_lookup) else None
+        if review is not None and type(seen) is not bool:
+            return False, tx_id, "review_replay_state_missing"
+        if seen:
             return False, tx_id, "replay"
     except Exception:
         return False, tx_id, "replay_lookup_error"
 
-    pol = policy or TxPolicy()
+    scale = 1
+    if review is not None:
+        from . import v2_payment_units as units
+        if (review not in (REVIEW_DESCRIPTOR_SHA256, QUARANTINE_PIN, HYBRID_PIN, PRIVATE_TRIAL_PIN, FINAL_DESCRIPTOR_PIN) or type(pol) is not TxPolicy
+                or pol.disposable_atom_profile or pol.require_signatures is not True
+                or pol.min_tx_amount != 1 or pol.max_tx_amount != units.MAX_ATOMS
+                or type(pol.review_parent) is not str or not re.fullmatch("[0-9a-f]{64}", pol.review_parent)):
+            return False, tx_id, "invalid_review_policy"
+        expected_network = QUARANTINE_NETWORK if review == QUARANTINE_PIN else REVIEW_NETWORK
+        if review == HYBRID_PIN:
+            expected_network = HYBRID_NETWORK
+        elif review == PRIVATE_TRIAL_PIN:
+            expected_network = PRIVATE_TRIAL_NETWORK
+        if network not in (None, expected_network) or tx.get("network") != expected_network:
+            return False, tx_id, "wrong_review_network"
+        network = expected_network
+        scale = units.SCALE
+        if type(now_ts) is not int or not 0 <= now_ts < 2**64:
+            return False, tx_id, "missing_review_block_time"
+        if is_coinbase_tx(tx):
+            if tx.get("id") != tx_id or set(tx) != {"id", "sender", "receiver", "amount", "timestamp", "type", "coinbase",
+                           "signature", "miner", "nonce", "height", "network", "tag"}:
+                return False, tx_id, "invalid_review_coinbase_schema"
+            if (tx["tag"] != pol.review_parent or tx["timestamp"] != now_ts or tx["nonce"] != 0
+                    or tx["signature"] != "COINBASE" or type(tx["miner"]) is not str
+                    or not re.fullmatch("L28H1[0-9a-f]{64}" if review in (HYBRID_PIN, PRIVATE_TRIAL_PIN, FINAL_DESCRIPTOR_PIN) else "L28[0-9a-f]{40}", tx["miner"])):
+                return False, tx_id, "invalid_review_coinbase_context"
+        else:
+            if tx.get("checkpoint") != review:
+                return False, tx_id, "wrong_review_checkpoint"
+            from . import v2_bootstrap_consensus as rc
+            try:
+                if migration:
+                    from . import v2_production_specification as final
+                    key = final.migration_fields(tx, now_ts)
+                else:
+                    key = rc.check_transfer_fields(tx, review, network, now_ts, allow_expiry=True)
+            except (ValueError, TypeError, KeyError, OverflowError, rc.r.DemoError):
+                return False, tx_id, "invalid_review_transfer"
+            try:
+                if pol.review_nonce_spent is None or pol.review_nonce_spent(*key) is not False:
+                    return False, tx_id, "review_nonce_spent_or_unknown"
+            except Exception:
+                return False, tx_id, "review_nonce_lookup_error"
+            # Always use the review transfer domain regardless of the caller's callback.
+            if review == FINAL_DESCRIPTOR_PIN:
+                from . import v2_production_specification as final
+                verify_signature = final.verify_migration if migration else final.verify_transfer
+            elif review in (HYBRID_PIN, PRIVATE_TRIAL_PIN, QUARANTINE_PIN):
+                if not rc.QUARANTINE or rc.ACTIVE_REVIEW_PIN != review:
+                    return False, tx_id, "quarantine_profile_required"
+                verify_signature = rc.verify_transfer
+            else:
+                verify_signature = rc.verify_review_signature
+    elif getattr(pol, "review_parent", None) is not None or getattr(pol, "review_nonce_spent", None) is not None:
+        return False, tx_id, "invalid_review_policy"
+    elif network in (REVIEW_NETWORK, QUARANTINE_NETWORK, HYBRID_NETWORK, PRIVATE_TRIAL_NETWORK):
+        return False, tx_id, "review_policy_required"
+    elif getattr(pol, "disposable_atom_profile", False):
+        from coin import v2_payment_units as units
+        if tx.get("network") != units.NETWORK:
+            return False, tx_id, "wrong_atom_profile"
+        scale = units.SCALE
+    elif tx.get("network") == "L28-V2-DISPOSABLE-ATOMS-01":
+        return False, tx_id, "atom_profile_required"
+    elif tx.get("network") in (REVIEW_NETWORK, QUARANTINE_NETWORK, HYBRID_NETWORK, PRIVATE_TRIAL_NETWORK):
+        return False, tx_id, "review_policy_required"
+
+    if network is None:
+        network = "MAIN"
 
     sender = tx.get("sender")
     receiver = tx.get("receiver")
@@ -252,11 +382,19 @@ def validate_transaction(
         if int(height_field) != int(canonical_h):
             return False, tx_id, "coinbase_height_mismatch"
 
+        if review is not None:
+            if (canonical_h < L28_NEXT_HEIGHT_AFTER_CHECKPOINT or
+                    (canonical_h == L28_NEXT_HEIGHT_AFTER_CHECKPOINT) != (pol.review_parent == review)):
+                return False, tx_id, "review_height_parent_mismatch"
+            if (issued < L28_HISTORICAL_MINED * scale or
+                    (canonical_h == L28_NEXT_HEIGHT_AFTER_CHECKPOINT and issued != L28_HISTORICAL_MINED * scale)):
+                return False, tx_id, "review_opening_supply_missing"
+
         amount, amount_err = strict_protocol_int(tx.get("amount"), field="amount")
         if amount_err is not None or amount is None:
             return False, tx_id, amount_err or "coinbase_amount_not_int"
 
-        reward = int(l28_coinbase_reward(int(canonical_h)))
+        reward = int(l28_coinbase_reward(int(canonical_h))) * scale
 
         # No issuance when scheduled reward is zero
         if reward <= 0:
@@ -265,13 +403,13 @@ def validate_transaction(
         if int(amount) != int(reward):
             return False, tx_id, "coinbase_bad_reward"
 
-        if int(amount) > int(L28_MAX_COINBASE_REWARD):
+        if int(amount) > int(L28_MAX_COINBASE_REWARD) * scale:
             return False, tx_id, "coinbase_reward_exceeds_max"
 
         # Emission ceiling and hard cap
-        if int(issued) + int(reward) > int(L28_EMISSION_CEILING):
+        if int(issued) + int(reward) > int(L28_EMISSION_CEILING) * scale:
             return False, tx_id, "coinbase_emission_ceiling"
-        if int(issued) + int(reward) > int(L28_MAX_SUPPLY):
+        if int(issued) + int(reward) > int(L28_MAX_SUPPLY) * scale:
             return False, tx_id, "coinbase_supply_cap"
 
         return True, tx_id, "ok"
@@ -312,9 +450,14 @@ def validate_transaction(
 
     # balance check
     try:
-        bal = int(current_balance_lookup(str(sender), network))
+        raw_balance = current_balance_lookup(str(sender), network)
+        if review is not None and (type(raw_balance) is not int or not 0 <= raw_balance <= units.MAX_ATOMS):
+            return False, tx_id, "invalid_review_balance"
+        bal = int(raw_balance)
     except Exception:
         return False, tx_id, "balance_lookup_error"
+    if migration and bal != amount:
+        return False, tx_id, "migration_requires_full_balance"
     if bal < int(amount):
         return False, tx_id, "insufficient_balance"
 

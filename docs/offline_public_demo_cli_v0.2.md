@@ -12,7 +12,7 @@ Does not redesign protocol behavior and is not Foundation 79.
 
 ```bash
 export PYTHONPATH=.
-PY=/Users/pjaydondup/.pyenv/versions/l28-env/bin/python
+PY=python3.11
 
 # Default summary JSON (human-friendly public fields)
 $PY -m coin.isolated_agent_purchase_demo

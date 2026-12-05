@@ -4,7 +4,7 @@
 
 Work only in:
 - Repository: milak7888/L28-Coin
-- Local path: /Users/pjaydondup/Projects/L28-Coin
+- Local path: the operator-selected L28 checkout
 - Remote: https://github.com/milak7888/L28-Coin.git
 
 Do not modify Leap28, Nova, BimBumiWorld, or other repositories.
@@ -175,7 +175,7 @@ git rev-parse HEAD
 git status --short --branch
 
 Expected:
-- /Users/pjaydondup/Projects/L28-Coin
+- the operator-selected L28 checkout
 - https://github.com/milak7888/L28-Coin.git
 
 Abort on repo, remote, branch, parent, or scope mismatch.

@@ -9,7 +9,7 @@ No provider API, model installation, new dependency or external network is neede
 From this repository with the existing Python environment:
 
 ```sh
-/Users/pjaydondup/.pyenv/versions/3.11.9/envs/l28-env/bin/python \
+python3.11 \
   -m coin.public_testnet_service_demo --role local-example \
   --service-id l28.service.text_summary/v0.1 \
   --input "Rare opener. L28 payments help agents. L28 payments buy summaries. L28 payments bind receipts."
