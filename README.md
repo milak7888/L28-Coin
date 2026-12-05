@@ -45,9 +45,11 @@ Coinbase is the only source of issuance. The subsidy is calculated in whole L28 
 
 The historical record fixes the accounting quantities above. The project operator approved prospective recognition of the opening under the original legacy key. Independent validators must make their own decisions. Historical ownership remains PROVENANCE_NOT_ESTABLISHED. The reference next height is 100,878. The preserved snapshot alone cannot authenticate every historical owner or establish spendability. Disposable test mining takes place under separate network identities and anchors. Its rewards have no production value. See the [frozen Protocol v1.0.0](PROTOCOL.md) and the [historical continuity record](docs/l28_identity_historical_continuity_audit.md).
 
-## Independent developer and node operator invitation
+## Independent evaluation
 
-We are seeking independent operators, miners and security researchers for a private, valueless trial. The question is whether agents can earn and spend L28, recover from device loss and verify settlement after the creator disconnects. Participation involves technical evaluation. There is no token sale, investment offer or request for funds. [Roles and how to volunteer](CONTRIBUTING.md#independent-operator-trial)
+L28 is open to everyone. Anyone may download, inspect, verify, evaluate and contribute independently. No invitation or founder approval is required.
+
+Use the [RC6 offline verification procedure](CONTRIBUTING.md#rc6-offline-evaluation) on your own host. Sharing results is optional. RC6 is experimental and valueless. There is no token sale, investment offer or request for funds.
 
 ## Community validation
 
