@@ -87,11 +87,11 @@ quote **for demo purposes only**. It is **not**:
 ## 7. How to run locally
 
 ```bash
-PYTHONPATH=. /Users/pjaydondup/.pyenv/versions/l28-env/bin/python \
+PYTHONPATH=. python3.11 \
   -m coin.isolated_agent_purchase_demo --input "hello"
 
 # Full public JSON (still no private keys):
-PYTHONPATH=. /Users/pjaydondup/.pyenv/versions/l28-env/bin/python \
+PYTHONPATH=. python3.11 \
   -m coin.isolated_agent_purchase_demo --input "hello" --json
 ```
 

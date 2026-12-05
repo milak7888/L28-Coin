@@ -211,6 +211,9 @@ class BlocklessLedger:
         except Exception:
             return False
 
+    def _validation_timestamp(self) -> int:
+        return int(time.time())
+
     async def add_transaction(self, transaction: Dict[str, Any]) -> bool:
         """
         Add transaction to ledger (validator safe)
@@ -245,7 +248,7 @@ class BlocklessLedger:
                     verify_signature=(self.verify_signature if self.require_signatures else None),
                     current_height_lookup=(lambda: int(getattr(self, "mint_height", 0))),
                     current_issued_lookup=(lambda: getattr(self, "issued_supply", None)),
-                    now_ts=int(time.time()),
+                    now_ts=self._validation_timestamp(),
                 )
 
                 if not ok:

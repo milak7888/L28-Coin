@@ -1,0 +1,832 @@
+{
+  "acceptance": "V2_WALLET_NATIVE_COMMERCE_RC_PASS",
+  "opening": {
+    "anchor": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+    "balances": {
+      "L28d7d0903ab9e10e706c418c31fac95109577cdea6": 2324584,
+      "permanently-locked-treasury": 500000
+    },
+    "block_count": 0,
+    "branch_work": {},
+    "decision": "no_valid_tip",
+    "height": 100877,
+    "issued": 2824584,
+    "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+    "opening": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+    "state_sha256": "2a228ec5f07099e922e43707217f24387f091a3a2fd2d96d25bafcd1d6eb40bc",
+    "tip": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+    "transaction_count": 0
+  },
+  "identities": {
+    "a": {
+      "public_key": "857d58b7559e033f1388fed9894e1e415ac40f90121c2e86d58939e10abd38f6",
+      "address": "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f",
+      "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+      "test_only": true
+    },
+    "b": {
+      "public_key": "e1ffdf6656d9bf493250d0322ee0dcb27b685744ce39e728f7fb44fb5d5e2ba8",
+      "address": "L2899d50c4564bc888a3c86fcf849b782eb3cac6a2c",
+      "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+      "test_only": true
+    },
+    "c": {
+      "public_key": "133d5a8ee2180f2f9b28a0796b0bb59dd4ee701df183fd1813d8745a4867b72c",
+      "address": "L28af068eff2b58c139fbcfd2c52cc909d96fbca42d",
+      "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+      "test_only": true
+    }
+  },
+  "process_starts": [
+    {
+      "role": "node-a",
+      "pid": 51175
+    },
+    {
+      "role": "node-b",
+      "pid": 51176
+    },
+    {
+      "role": "node-c",
+      "pid": 51177
+    },
+    {
+      "role": "http-b",
+      "pid": 51182
+    },
+    {
+      "role": "http-c",
+      "pid": 51183
+    },
+    {
+      "role": "mcp-a",
+      "pid": 51185
+    },
+    {
+      "role": "mcp-b",
+      "pid": 51193
+    },
+    {
+      "role": "node-a",
+      "pid": 51203
+    },
+    {
+      "role": "node-b",
+      "pid": 51204
+    },
+    {
+      "role": "node-c",
+      "pid": 51205
+    },
+    {
+      "role": "http-b",
+      "pid": 51216
+    },
+    {
+      "role": "mcp-a",
+      "pid": 51217
+    },
+    {
+      "role": "http-c",
+      "pid": 51218
+    },
+    {
+      "role": "mcp-b",
+      "pid": 51219
+    }
+  ],
+  "blocks": [
+    {
+      "id": "003b8e657edf5c9e6c89972fa15e46c6ea65ba812f5878d1dee577a63aaada8d",
+      "header": {
+        "checkpoint": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+        "height": 100878,
+        "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+        "nonce": 1330,
+        "parent": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+        "policy": "l28/rc-pow-common-prefix/1",
+        "profile": "l28/v2-bootstrap-rc/1",
+        "state": "bbbe1b8302333b467d63c9c66d462b5a183558927594650e81d14a7fbe619e17",
+        "target": 113078212145816597093331040047546785012958969400039613319782796882727665663,
+        "timestamp": 1795737630,
+        "transactions": "f9cb916a631da8f67b3736e257304578af289f3c6b2c9ccabfa263167c20a93b"
+      },
+      "transactions": [
+        {
+          "amount": 28,
+          "coinbase": true,
+          "height": 100878,
+          "id": "0d92fafa3b4aade6395abf141bd0518a183bcc3e45cdf024641c2abf5e434287",
+          "miner": "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f",
+          "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+          "nonce": 0,
+          "receiver": "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+          "timestamp": 1795737630,
+          "type": "coinbase"
+        }
+      ]
+    },
+    {
+      "id": "003e062bcca6442818db92d13e20bae45d4111a425c4f626de8df780e9cad077",
+      "header": {
+        "checkpoint": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+        "height": 100879,
+        "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+        "nonce": 18,
+        "parent": "003b8e657edf5c9e6c89972fa15e46c6ea65ba812f5878d1dee577a63aaada8d",
+        "policy": "l28/rc-pow-common-prefix/1",
+        "profile": "l28/v2-bootstrap-rc/1",
+        "state": "12435d07cf254b584bb83144c36ffb58e3845478747c495dc64735d0162cebd1",
+        "target": 113078212145816597093331040047546785012958969400039613319782796882727665663,
+        "timestamp": 1795737660,
+        "transactions": "50e85e89dd20338a811a04f00c6e60db08e93994dd71e84eb59cfc132ad86b77"
+      },
+      "transactions": [
+        {
+          "amount": 28,
+          "coinbase": true,
+          "height": 100879,
+          "id": "ef561a558dbab80bbf9e2455307f4b109905fe1932c4844bf087e56c4beb0573",
+          "miner": "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f",
+          "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+          "nonce": 0,
+          "receiver": "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "003b8e657edf5c9e6c89972fa15e46c6ea65ba812f5878d1dee577a63aaada8d",
+          "timestamp": 1795737660,
+          "type": "coinbase"
+        },
+        {
+          "amount": 28,
+          "checkpoint": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+          "id": "f57bac83f8ca0b3ba7c783142208a984e6c8d9b4572ca2be04676f3def4cfa0d",
+          "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+          "nonce": "39a922697dff57f2f7ec53e1f75133fdb7fbbc732e133d97298769fe44d1244c",
+          "public_key": "857d58b7559e033f1388fed9894e1e415ac40f90121c2e86d58939e10abd38f6",
+          "receiver": "L2899d50c4564bc888a3c86fcf849b782eb3cac6a2c",
+          "sender": "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f",
+          "signature": "4d57e514751aabbf075e45d358d9f12a9ab8b0148403795a6ab2e0909e3f54f501b1b05c1e4d766cdcaa2a438940e672c9c6bc5755519788a2a2d71fea958309",
+          "timestamp": 1795737631
+        }
+      ]
+    },
+    {
+      "id": "0021afdc801034fc0a4dfacdb3fd2cd234869931c18add6eb208e81e24d19e74",
+      "header": {
+        "checkpoint": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+        "height": 100880,
+        "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+        "nonce": 1278,
+        "parent": "003e062bcca6442818db92d13e20bae45d4111a425c4f626de8df780e9cad077",
+        "policy": "l28/rc-pow-common-prefix/1",
+        "profile": "l28/v2-bootstrap-rc/1",
+        "state": "47bc24699d6b35a09c56353f84f661f2663ca3b835d724abbcdddd0a322ea1ad",
+        "target": 113078212145816597093331040047546785012958969400039613319782796882727665663,
+        "timestamp": 1795737690,
+        "transactions": "7a7a0849983bbd6e43666f22d0178e61598de0a0982c9c438909b35f38978730"
+      },
+      "transactions": [
+        {
+          "amount": 28,
+          "coinbase": true,
+          "height": 100880,
+          "id": "6690fb06b27d5e213609f5c3d4179f8f8e48c0078b3f5a5f0ad4230eede5b176",
+          "miner": "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f",
+          "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+          "nonce": 0,
+          "receiver": "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "003e062bcca6442818db92d13e20bae45d4111a425c4f626de8df780e9cad077",
+          "timestamp": 1795737690,
+          "type": "coinbase"
+        }
+      ]
+    },
+    {
+      "id": "000cc5db646a93841171c4688a54a01cd9e2b03c5aba6f27a77719395a650730",
+      "header": {
+        "checkpoint": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+        "height": 100881,
+        "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+        "nonce": 2365,
+        "parent": "0021afdc801034fc0a4dfacdb3fd2cd234869931c18add6eb208e81e24d19e74",
+        "policy": "l28/rc-pow-common-prefix/1",
+        "profile": "l28/v2-bootstrap-rc/1",
+        "state": "f91a8a036e2099256419c13f272b103ffdd67918799f79c266ce440cec2bbddf",
+        "target": 113078212145816597093331040047546785012958969400039613319782796882727665663,
+        "timestamp": 1795737720,
+        "transactions": "fd1354bc0931db9541ccaea4bf6c1c12f92e713f47a2ba3b14d95354d4cded12"
+      },
+      "transactions": [
+        {
+          "amount": 28,
+          "coinbase": true,
+          "height": 100881,
+          "id": "7eb71a31bc410a18da8a4a0e6343195d8980042723271e9af58fa2efd45095db",
+          "miner": "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f",
+          "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+          "nonce": 0,
+          "receiver": "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "0021afdc801034fc0a4dfacdb3fd2cd234869931c18add6eb208e81e24d19e74",
+          "timestamp": 1795737720,
+          "type": "coinbase"
+        },
+        {
+          "amount": 28,
+          "checkpoint": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+          "id": "968bb0385287e544f9a9db3af62c7d593e561b23bb036d19d5d1a7370fef0817",
+          "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+          "nonce": "a74602f9b29a27982657f28634075f896931589e995914e0c7accb9e7dc47c20",
+          "public_key": "e1ffdf6656d9bf493250d0322ee0dcb27b685744ce39e728f7fb44fb5d5e2ba8",
+          "receiver": "L28af068eff2b58c139fbcfd2c52cc909d96fbca42d",
+          "sender": "L2899d50c4564bc888a3c86fcf849b782eb3cac6a2c",
+          "signature": "deee4aaf0860d55a010ecd1f954f2c75d52473dd705f27c8616f3ec1751e51eacaf46b38a222cf8416ca31c4705782279045d6fc0981af78471f4b31f05aea0b",
+          "timestamp": 1795737691
+        }
+      ]
+    },
+    {
+      "id": "00381d69396208763c5148750d360631f31c87afa14640de2be722a69f6c228d",
+      "header": {
+        "checkpoint": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+        "height": 100882,
+        "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+        "nonce": 756,
+        "parent": "000cc5db646a93841171c4688a54a01cd9e2b03c5aba6f27a77719395a650730",
+        "policy": "l28/rc-pow-common-prefix/1",
+        "profile": "l28/v2-bootstrap-rc/1",
+        "state": "ed1c9e8e78c0dc9530a2a4440dfc213ed849f8fe8b27bc27383fe29417539bf3",
+        "target": 113078212145816597093331040047546785012958969400039613319782796882727665663,
+        "timestamp": 1795737750,
+        "transactions": "27b776760214b66948e3c14e942af8290c4f8717212dfdf8e10fabb26ba0d911"
+      },
+      "transactions": [
+        {
+          "amount": 28,
+          "coinbase": true,
+          "height": 100882,
+          "id": "7d1bb665f99beb5441b69e94a4f2f66503d813931998a77f1bed342cc3a193d1",
+          "miner": "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f",
+          "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+          "nonce": 0,
+          "receiver": "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "000cc5db646a93841171c4688a54a01cd9e2b03c5aba6f27a77719395a650730",
+          "timestamp": 1795737750,
+          "type": "coinbase"
+        }
+      ]
+    },
+    {
+      "id": "002e05369949cd6af816adbafd302f6862b8d28b9b997843e0d59bf1bd5e3e7a",
+      "header": {
+        "checkpoint": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+        "height": 100882,
+        "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+        "nonce": 1424,
+        "parent": "000cc5db646a93841171c4688a54a01cd9e2b03c5aba6f27a77719395a650730",
+        "policy": "l28/rc-pow-common-prefix/1",
+        "profile": "l28/v2-bootstrap-rc/1",
+        "state": "f2c2362795eecdebb088a4db1e1dfcb8353162ab0cae9dcdce63d9880d6dbc44",
+        "target": 113078212145816597093331040047546785012958969400039613319782796882727665663,
+        "timestamp": 1795737751,
+        "transactions": "36af7b4dcaba82bdf4f078f8411cef20adf30d8d57570c75e9e14823c08171f7"
+      },
+      "transactions": [
+        {
+          "amount": 28,
+          "coinbase": true,
+          "height": 100882,
+          "id": "b6058599e2f526047b9fa05e45768fba83a9f365b44e7b82d73b0ab326360609",
+          "miner": "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f",
+          "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+          "nonce": 0,
+          "receiver": "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "000cc5db646a93841171c4688a54a01cd9e2b03c5aba6f27a77719395a650730",
+          "timestamp": 1795737751,
+          "type": "coinbase"
+        }
+      ]
+    },
+    {
+      "id": "001ed9ac17cdaf36e108c07fbaf15d962a6c7f29f5e9a6096467ede8e949e9dc",
+      "header": {
+        "checkpoint": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+        "height": 100883,
+        "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+        "nonce": 379,
+        "parent": "00381d69396208763c5148750d360631f31c87afa14640de2be722a69f6c228d",
+        "policy": "l28/rc-pow-common-prefix/1",
+        "profile": "l28/v2-bootstrap-rc/1",
+        "state": "a86c520d857228a5402bd371997a9bda86aceadb2489e3a4928ff934ee60eae9",
+        "target": 113078212145816597093331040047546785012958969400039613319782796882727665663,
+        "timestamp": 1795737780,
+        "transactions": "570651b00fd91994e0742fbeabf8a0e2da2217d165c3ba4c1a7dd7d07fdfd9fe"
+      },
+      "transactions": [
+        {
+          "amount": 28,
+          "coinbase": true,
+          "height": 100883,
+          "id": "0cb13530543c441e250f545bb92898da2a21c35a0add60c8f544892fb81482af",
+          "miner": "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f",
+          "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+          "nonce": 0,
+          "receiver": "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "00381d69396208763c5148750d360631f31c87afa14640de2be722a69f6c228d",
+          "timestamp": 1795737780,
+          "type": "coinbase"
+        }
+      ]
+    }
+  ],
+  "selected_observations": [
+    {
+      "anchor": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+      "balances": {
+        "L28d7d0903ab9e10e706c418c31fac95109577cdea6": 2324584,
+        "permanently-locked-treasury": 500000
+      },
+      "block_count": 0,
+      "branch_work": {},
+      "decision": "no_valid_tip",
+      "height": 100877,
+      "issued": 2824584,
+      "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+      "opening": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+      "state_sha256": "2a228ec5f07099e922e43707217f24387f091a3a2fd2d96d25bafcd1d6eb40bc",
+      "tip": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+      "transaction_count": 0
+    },
+    {
+      "anchor": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+      "balances": {
+        "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f": 28,
+        "L28d7d0903ab9e10e706c418c31fac95109577cdea6": 2324584,
+        "permanently-locked-treasury": 500000
+      },
+      "block_count": 1,
+      "branch_work": {
+        "003b8e657edf5c9e6c89972fa15e46c6ea65ba812f5878d1dee577a63aaada8d": 1024
+      },
+      "decision": "selected",
+      "height": 100878,
+      "issued": 2824612,
+      "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+      "opening": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+      "state_sha256": "bbbe1b8302333b467d63c9c66d462b5a183558927594650e81d14a7fbe619e17",
+      "tip": "003b8e657edf5c9e6c89972fa15e46c6ea65ba812f5878d1dee577a63aaada8d",
+      "transaction_count": 1
+    },
+    {
+      "anchor": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+      "balances": {
+        "L2899d50c4564bc888a3c86fcf849b782eb3cac6a2c": 28,
+        "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f": 28,
+        "L28d7d0903ab9e10e706c418c31fac95109577cdea6": 2324584,
+        "permanently-locked-treasury": 500000
+      },
+      "block_count": 2,
+      "branch_work": {
+        "003e062bcca6442818db92d13e20bae45d4111a425c4f626de8df780e9cad077": 2048
+      },
+      "decision": "selected",
+      "height": 100879,
+      "issued": 2824640,
+      "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+      "opening": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+      "state_sha256": "12435d07cf254b584bb83144c36ffb58e3845478747c495dc64735d0162cebd1",
+      "tip": "003e062bcca6442818db92d13e20bae45d4111a425c4f626de8df780e9cad077",
+      "transaction_count": 3
+    },
+    {
+      "anchor": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+      "balances": {
+        "L2899d50c4564bc888a3c86fcf849b782eb3cac6a2c": 28,
+        "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f": 56,
+        "L28d7d0903ab9e10e706c418c31fac95109577cdea6": 2324584,
+        "permanently-locked-treasury": 500000
+      },
+      "block_count": 3,
+      "branch_work": {
+        "0021afdc801034fc0a4dfacdb3fd2cd234869931c18add6eb208e81e24d19e74": 3072
+      },
+      "decision": "selected",
+      "height": 100880,
+      "issued": 2824668,
+      "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+      "opening": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+      "state_sha256": "47bc24699d6b35a09c56353f84f661f2663ca3b835d724abbcdddd0a322ea1ad",
+      "tip": "0021afdc801034fc0a4dfacdb3fd2cd234869931c18add6eb208e81e24d19e74",
+      "transaction_count": 4
+    },
+    {
+      "anchor": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+      "balances": {
+        "L2899d50c4564bc888a3c86fcf849b782eb3cac6a2c": 0,
+        "L28af068eff2b58c139fbcfd2c52cc909d96fbca42d": 28,
+        "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f": 84,
+        "L28d7d0903ab9e10e706c418c31fac95109577cdea6": 2324584,
+        "permanently-locked-treasury": 500000
+      },
+      "block_count": 4,
+      "branch_work": {
+        "000cc5db646a93841171c4688a54a01cd9e2b03c5aba6f27a77719395a650730": 4096
+      },
+      "decision": "selected",
+      "height": 100881,
+      "issued": 2824696,
+      "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+      "opening": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+      "state_sha256": "f91a8a036e2099256419c13f272b103ffdd67918799f79c266ce440cec2bbddf",
+      "tip": "000cc5db646a93841171c4688a54a01cd9e2b03c5aba6f27a77719395a650730",
+      "transaction_count": 6
+    },
+    {
+      "anchor": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+      "balances": {
+        "L2899d50c4564bc888a3c86fcf849b782eb3cac6a2c": 0,
+        "L28af068eff2b58c139fbcfd2c52cc909d96fbca42d": 28,
+        "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f": 112,
+        "L28d7d0903ab9e10e706c418c31fac95109577cdea6": 2324584,
+        "permanently-locked-treasury": 500000
+      },
+      "block_count": 5,
+      "branch_work": {
+        "00381d69396208763c5148750d360631f31c87afa14640de2be722a69f6c228d": 5120
+      },
+      "decision": "selected",
+      "height": 100882,
+      "issued": 2824724,
+      "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+      "opening": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+      "state_sha256": "ed1c9e8e78c0dc9530a2a4440dfc213ed849f8fe8b27bc27383fe29417539bf3",
+      "tip": "00381d69396208763c5148750d360631f31c87afa14640de2be722a69f6c228d",
+      "transaction_count": 7
+    },
+    {
+      "anchor": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+      "balances": {
+        "L2899d50c4564bc888a3c86fcf849b782eb3cac6a2c": 0,
+        "L28af068eff2b58c139fbcfd2c52cc909d96fbca42d": 28,
+        "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f": 140,
+        "L28d7d0903ab9e10e706c418c31fac95109577cdea6": 2324584,
+        "permanently-locked-treasury": 500000
+      },
+      "block_count": 7,
+      "branch_work": {
+        "001ed9ac17cdaf36e108c07fbaf15d962a6c7f29f5e9a6096467ede8e949e9dc": 6144,
+        "002e05369949cd6af816adbafd302f6862b8d28b9b997843e0d59bf1bd5e3e7a": 5120
+      },
+      "decision": "selected",
+      "height": 100883,
+      "issued": 2824752,
+      "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+      "opening": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+      "state_sha256": "a86c520d857228a5402bd371997a9bda86aceadb2489e3a4928ff934ee60eae9",
+      "tip": "001ed9ac17cdaf36e108c07fbaf15d962a6c7f29f5e9a6096467ede8e949e9dc",
+      "transaction_count": 8
+    }
+  ],
+  "disputed": {
+    "anchor": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+    "balances": {
+      "L2899d50c4564bc888a3c86fcf849b782eb3cac6a2c": 0,
+      "L28af068eff2b58c139fbcfd2c52cc909d96fbca42d": 28,
+      "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f": 84,
+      "L28d7d0903ab9e10e706c418c31fac95109577cdea6": 2324584,
+      "permanently-locked-treasury": 500000
+    },
+    "block_count": 6,
+    "branch_work": {
+      "002e05369949cd6af816adbafd302f6862b8d28b9b997843e0d59bf1bd5e3e7a": 5120,
+      "00381d69396208763c5148750d360631f31c87afa14640de2be722a69f6c228d": 5120
+    },
+    "decision": "pending_equal_work",
+    "height": 100881,
+    "issued": 2824696,
+    "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+    "opening": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+    "state_sha256": "f91a8a036e2099256419c13f272b103ffdd67918799f79c266ce440cec2bbddf",
+    "tip": "000cc5db646a93841171c4688a54a01cd9e2b03c5aba6f27a77719395a650730",
+    "transaction_count": 6
+  },
+  "purchases": {
+    "a": {
+      "payment": "f57bac83f8ca0b3ba7c783142208a984e6c8d9b4572ca2be04676f3def4cfa0d",
+      "offer": {
+        "request": {
+          "profile": "l28-two-agent-service-transaction/v0.1",
+          "message_type": "service_request",
+          "service_id": "l28.service.text_summary/v0.1",
+          "payer_identity": "l28disp_c8f8b18fe9896dfbbe8836a78d686e384b03096fdc8655726195f64b45064f3f",
+          "payer_public_key": "857d58b7559e033f1388fed9894e1e415ac40f90121c2e86d58939e10abd38f6",
+          "provider_identity": "l28disp_99d50c4564bc888a3c86fcf849b782eb3cac6a2c96e9e8f921611240e708ac28",
+          "input": {
+            "text": "Independent nodes verified a mining reward. The requester bought a summary. The provider can spend its payment."
+          },
+          "created_at": 1795824664,
+          "nonce": "e72d899a0758a2ea87a29dbcb817abc724588cc192d6df72cb31aceb3f7e6108",
+          "request_id": "1dba12242b0f9375f4d9bd9fcb1fc91fe26c31ce0f4b835044096aca8d023201",
+          "signature": "1fe8428574edb674d275432119083ca62fb50249172f92aceb76761237f020178806bb711a37fb86c0b5965e1b543efd1736191ac2a99ce742d1fb67cb3c5d02"
+        },
+        "quote": {
+          "profile": "l28-two-agent-service-transaction/v0.1",
+          "message_type": "service_quote",
+          "request_id": "1dba12242b0f9375f4d9bd9fcb1fc91fe26c31ce0f4b835044096aca8d023201",
+          "service_id": "l28.service.text_summary/v0.1",
+          "payer_identity": "l28disp_c8f8b18fe9896dfbbe8836a78d686e384b03096fdc8655726195f64b45064f3f",
+          "provider_identity": "l28disp_99d50c4564bc888a3c86fcf849b782eb3cac6a2c96e9e8f921611240e708ac28",
+          "provider_public_key": "e1ffdf6656d9bf493250d0322ee0dcb27b685744ce39e728f7fb44fb5d5e2ba8",
+          "amount": 28,
+          "asset_id": "L28",
+          "created_at": 1795824664,
+          "expires_at": 1795825264,
+          "nonce": "quote-001",
+          "quote_id": "e9c13e235f36c416426f87a854b54237e51024d5938c622845f438a21bb2e9af",
+          "signature": "a58d9a177b5feeb347aa1c8fab86d2e4bd39a36619571c1ef3da34ca0472e75cd34fa92db6223fb7d69ebbbf7a89a60264145fef9f642e2b51f340fc0ac7340c"
+        },
+        "native_signature": "36074ddd77be81e0a73e1a5aea95b279ff163c331fcde5601349ec3771c5381af0febbe791b71387f4d2fa9f0f6ce6615a93d4ff62c1caa5ac044a4f08b92405"
+      },
+      "delivery": {
+        "service_result": {
+          "profile": "l28-two-agent-service-transaction/v0.1",
+          "message_type": "service_result",
+          "request_id": "1dba12242b0f9375f4d9bd9fcb1fc91fe26c31ce0f4b835044096aca8d023201",
+          "quote_id": "e9c13e235f36c416426f87a854b54237e51024d5938c622845f438a21bb2e9af",
+          "payment_tx_id": "f57bac83f8ca0b3ba7c783142208a984e6c8d9b4572ca2be04676f3def4cfa0d",
+          "service_id": "l28.service.text_summary/v0.1",
+          "input_digest": "cc56d3705995a49b47996ba021508ce7afaa1f1d8df1e566f7c549106d6d8991",
+          "output": {
+            "method": "extractive-term-frequency/v0.1",
+            "summary": "Independent nodes verified a mining reward. The requester bought a summary. The provider can spend its payment.",
+            "source_sentence_indices": [
+              0,
+              1,
+              2
+            ],
+            "input_digest": "cc56d3705995a49b47996ba021508ce7afaa1f1d8df1e566f7c549106d6d8991"
+          },
+          "provider_identity": "l28disp_99d50c4564bc888a3c86fcf849b782eb3cac6a2c96e9e8f921611240e708ac28",
+          "provider_public_key": "e1ffdf6656d9bf493250d0322ee0dcb27b685744ce39e728f7fb44fb5d5e2ba8",
+          "created_at": 1795824665,
+          "service_result_id": "dc2ccfd51ffb207de2a4fe408e80e2203934f4555c06f3e726801ce70c77fc6e",
+          "signature": "185df78be16322f94d4b2b56a90b9293c970c5d50beb26d4db2724c386c04dcea5a55be1f88626e700d5ed63227d0a6ba8e500d0ff9819888fdc251bb88c1a06"
+        },
+        "receipt": {
+          "receipt_profile": "l28-two-agent-service-receipt/v0.1",
+          "payer_identity": "l28disp_c8f8b18fe9896dfbbe8836a78d686e384b03096fdc8655726195f64b45064f3f",
+          "provider_identity": "l28disp_99d50c4564bc888a3c86fcf849b782eb3cac6a2c96e9e8f921611240e708ac28",
+          "request_id": "1dba12242b0f9375f4d9bd9fcb1fc91fe26c31ce0f4b835044096aca8d023201",
+          "quote_id": "e9c13e235f36c416426f87a854b54237e51024d5938c622845f438a21bb2e9af",
+          "service_result_id": "dc2ccfd51ffb207de2a4fe408e80e2203934f4555c06f3e726801ce70c77fc6e",
+          "payment_tx_id": "f57bac83f8ca0b3ba7c783142208a984e6c8d9b4572ca2be04676f3def4cfa0d",
+          "amount": 28,
+          "asset_id": "L28",
+          "payment_verified": true,
+          "service_executed": true,
+          "provider_public_key": "e1ffdf6656d9bf493250d0322ee0dcb27b685744ce39e728f7fb44fb5d5e2ba8",
+          "created_at": 1795824665,
+          "receipt_id": "10a30b0bbd73cd1c616a357df1975c0fc8206d69d13bbd99fa493d99a46c88f6",
+          "signature": "a22cd595590db9b99499269588a398d2aa1ab4e4b55ea0c811f3578f787110932a8763ddb4e04ed8fffdc87371ff92762941c43f785294a1e245fc1c10e3fc0e"
+        }
+      },
+      "confirmation": {
+        "payment_id": "f57bac83f8ca0b3ba7c783142208a984e6c8d9b4572ca2be04676f3def4cfa0d",
+        "block": "003e062bcca6442818db92d13e20bae45d4111a425c4f626de8df780e9cad077",
+        "height": 100879,
+        "depth": 2,
+        "observed_tip": "0021afdc801034fc0a4dfacdb3fd2cd234869931c18add6eb208e81e24d19e74",
+        "state_sha256": "47bc24699d6b35a09c56353f84f661f2663ca3b835d724abbcdddd0a322ea1ad"
+      },
+      "delivery_sha256": "0c008da1e71782956b491aecd78b42b7473b6ca4f1d5285e3a940880f4ec70c5"
+    },
+    "b": {
+      "payment": "968bb0385287e544f9a9db3af62c7d593e561b23bb036d19d5d1a7370fef0817",
+      "offer": {
+        "request": {
+          "profile": "l28-two-agent-service-transaction/v0.1",
+          "message_type": "service_request",
+          "service_id": "l28.service.structured_text_analysis/v0.1",
+          "payer_identity": "l28disp_99d50c4564bc888a3c86fcf849b782eb3cac6a2c96e9e8f921611240e708ac28",
+          "payer_public_key": "e1ffdf6656d9bf493250d0322ee0dcb27b685744ce39e728f7fb44fb5d5e2ba8",
+          "provider_identity": "l28disp_af068eff2b58c139fbcfd2c52cc909d96fbca42d9cc17b8d3e1afd28458daa90",
+          "input": {
+            "text": "Independent nodes verified a mining reward. The requester bought a summary. The provider can spend its payment."
+          },
+          "created_at": 1795824666,
+          "nonce": "dc8ea9cc0848606939bcb2767b9c4220fc990bdcaafcd352699734aebe35b91a",
+          "request_id": "fc23d1d1eeddf9bcf9dce6de9d4988164f529afb0815bd06d6fa650c54249883",
+          "signature": "2c194ce7d5e64d1531e8c00142e1d52ff000fd73794c8f9aab63202f2c95fb2b959ee3559d29303bc99361f05cd7b9749f1019a1be2405115ad9a381ffcd4c02"
+        },
+        "quote": {
+          "profile": "l28-two-agent-service-transaction/v0.1",
+          "message_type": "service_quote",
+          "request_id": "fc23d1d1eeddf9bcf9dce6de9d4988164f529afb0815bd06d6fa650c54249883",
+          "service_id": "l28.service.structured_text_analysis/v0.1",
+          "payer_identity": "l28disp_99d50c4564bc888a3c86fcf849b782eb3cac6a2c96e9e8f921611240e708ac28",
+          "provider_identity": "l28disp_af068eff2b58c139fbcfd2c52cc909d96fbca42d9cc17b8d3e1afd28458daa90",
+          "provider_public_key": "133d5a8ee2180f2f9b28a0796b0bb59dd4ee701df183fd1813d8745a4867b72c",
+          "amount": 28,
+          "asset_id": "L28",
+          "created_at": 1795824666,
+          "expires_at": 1795825266,
+          "nonce": "quote-001",
+          "quote_id": "fa69e8c456aaba95d73ba6efa4459e8d6ba3e67bc90842a78ac5be588667b45c",
+          "signature": "8a3b98f1723b92737be819687d1d5ab2bfc48b08e6c715b926e589ab22365535a9c1f106bd74593f4d4318ddfca74b592a12006a0ed9bd5f9c86f18ff2f4a00f"
+        },
+        "native_signature": "9a9f84597e85dcb67fbf55c61939f79d66a05629fa11b78a911553884c42cbf8c049c6f7916aebc265aa1b36f2f141e9e64133fcc0c355b2524a2539da30b802"
+      },
+      "delivery": {
+        "service_result": {
+          "profile": "l28-two-agent-service-transaction/v0.1",
+          "message_type": "service_result",
+          "request_id": "fc23d1d1eeddf9bcf9dce6de9d4988164f529afb0815bd06d6fa650c54249883",
+          "quote_id": "fa69e8c456aaba95d73ba6efa4459e8d6ba3e67bc90842a78ac5be588667b45c",
+          "payment_tx_id": "968bb0385287e544f9a9db3af62c7d593e561b23bb036d19d5d1a7370fef0817",
+          "service_id": "l28.service.structured_text_analysis/v0.1",
+          "input_digest": "cc56d3705995a49b47996ba021508ce7afaa1f1d8df1e566f7c549106d6d8991",
+          "output": {
+            "character_count": 111,
+            "word_count": 17,
+            "unique_word_count": 15,
+            "sentence_count": 3,
+            "top_terms": [
+              {
+                "term": "a",
+                "count": 2
+              },
+              {
+                "term": "the",
+                "count": 2
+              },
+              {
+                "term": "bought",
+                "count": 1
+              },
+              {
+                "term": "can",
+                "count": 1
+              },
+              {
+                "term": "independent",
+                "count": 1
+              }
+            ],
+            "input_digest": "cc56d3705995a49b47996ba021508ce7afaa1f1d8df1e566f7c549106d6d8991"
+          },
+          "provider_identity": "l28disp_af068eff2b58c139fbcfd2c52cc909d96fbca42d9cc17b8d3e1afd28458daa90",
+          "provider_public_key": "133d5a8ee2180f2f9b28a0796b0bb59dd4ee701df183fd1813d8745a4867b72c",
+          "created_at": 1795824667,
+          "service_result_id": "fd568a3e37620d717f75e11331ddd7a3940880736861ce5b7163434400342d7d",
+          "signature": "f4fb563c21ee2bcbf855f2ae499b279385d8b0fdbf6f4ad37469be6f5bbc0be4f218cdfc2ee5a8b838ece0d5c37557763bc5cc4b8aa6bdb85e0cd384ac1bc702"
+        },
+        "receipt": {
+          "receipt_profile": "l28-two-agent-service-receipt/v0.1",
+          "payer_identity": "l28disp_99d50c4564bc888a3c86fcf849b782eb3cac6a2c96e9e8f921611240e708ac28",
+          "provider_identity": "l28disp_af068eff2b58c139fbcfd2c52cc909d96fbca42d9cc17b8d3e1afd28458daa90",
+          "request_id": "fc23d1d1eeddf9bcf9dce6de9d4988164f529afb0815bd06d6fa650c54249883",
+          "quote_id": "fa69e8c456aaba95d73ba6efa4459e8d6ba3e67bc90842a78ac5be588667b45c",
+          "service_result_id": "fd568a3e37620d717f75e11331ddd7a3940880736861ce5b7163434400342d7d",
+          "payment_tx_id": "968bb0385287e544f9a9db3af62c7d593e561b23bb036d19d5d1a7370fef0817",
+          "amount": 28,
+          "asset_id": "L28",
+          "payment_verified": true,
+          "service_executed": true,
+          "provider_public_key": "133d5a8ee2180f2f9b28a0796b0bb59dd4ee701df183fd1813d8745a4867b72c",
+          "created_at": 1795824667,
+          "receipt_id": "78a0ebd29968df7ab8f1e8b86b95e38c112af551f6cb2af22417698214af4c3e",
+          "signature": "cf9f379609a4f5acf7a27231ec7dfcab9bc475b6ef1a70d9b05f86824aae88d242cc5aba77521dad92b52f6dc82b0d03c58e076b6d6754ad134eb7cbb5922b0d"
+        }
+      },
+      "confirmation": {
+        "payment_id": "968bb0385287e544f9a9db3af62c7d593e561b23bb036d19d5d1a7370fef0817",
+        "block": "000cc5db646a93841171c4688a54a01cd9e2b03c5aba6f27a77719395a650730",
+        "height": 100881,
+        "depth": 2,
+        "observed_tip": "00381d69396208763c5148750d360631f31c87afa14640de2be722a69f6c228d",
+        "state_sha256": "ed1c9e8e78c0dc9530a2a4440dfc213ed849f8fe8b27bc27383fe29417539bf3"
+      },
+      "delivery_sha256": "d8eafcda3174612329f32b96c6b1feaa19e2e373943940e4fffc4b19d1ff54d6"
+    }
+  },
+  "earned_before_second_purchase": {
+    "address": "L2899d50c4564bc888a3c86fcf849b782eb3cac6a2c",
+    "balance": 28,
+    "state_sha256": "47bc24699d6b35a09c56353f84f661f2663ca3b835d724abbcdddd0a322ea1ad",
+    "tip": "0021afdc801034fc0a4dfacdb3fd2cd234869931c18add6eb208e81e24d19e74",
+    "height": 100880
+  },
+  "restarted_balances": {
+    "a": {
+      "address": "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f",
+      "balance": 140,
+      "state_sha256": "a86c520d857228a5402bd371997a9bda86aceadb2489e3a4928ff934ee60eae9",
+      "tip": "001ed9ac17cdaf36e108c07fbaf15d962a6c7f29f5e9a6096467ede8e949e9dc",
+      "height": 100883
+    },
+    "b": {
+      "address": "L2899d50c4564bc888a3c86fcf849b782eb3cac6a2c",
+      "balance": 0,
+      "state_sha256": "a86c520d857228a5402bd371997a9bda86aceadb2489e3a4928ff934ee60eae9",
+      "tip": "001ed9ac17cdaf36e108c07fbaf15d962a6c7f29f5e9a6096467ede8e949e9dc",
+      "height": 100883
+    },
+    "c": {
+      "address": "L28af068eff2b58c139fbcfd2c52cc909d96fbca42d",
+      "balance": 28,
+      "state_sha256": "a86c520d857228a5402bd371997a9bda86aceadb2489e3a4928ff934ee60eae9",
+      "tip": "001ed9ac17cdaf36e108c07fbaf15d962a6c7f29f5e9a6096467ede8e949e9dc",
+      "height": 100883
+    }
+  },
+  "final_readbacks": {
+    "a": {
+      "anchor": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+      "balances": {
+        "L2899d50c4564bc888a3c86fcf849b782eb3cac6a2c": 0,
+        "L28af068eff2b58c139fbcfd2c52cc909d96fbca42d": 28,
+        "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f": 140,
+        "L28d7d0903ab9e10e706c418c31fac95109577cdea6": 2324584,
+        "permanently-locked-treasury": 500000
+      },
+      "block_count": 7,
+      "branch_work": {
+        "001ed9ac17cdaf36e108c07fbaf15d962a6c7f29f5e9a6096467ede8e949e9dc": 6144,
+        "002e05369949cd6af816adbafd302f6862b8d28b9b997843e0d59bf1bd5e3e7a": 5120
+      },
+      "decision": "selected",
+      "height": 100883,
+      "issued": 2824752,
+      "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+      "opening": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+      "state_sha256": "a86c520d857228a5402bd371997a9bda86aceadb2489e3a4928ff934ee60eae9",
+      "tip": "001ed9ac17cdaf36e108c07fbaf15d962a6c7f29f5e9a6096467ede8e949e9dc",
+      "transaction_count": 8
+    },
+    "b": {
+      "anchor": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+      "balances": {
+        "L2899d50c4564bc888a3c86fcf849b782eb3cac6a2c": 0,
+        "L28af068eff2b58c139fbcfd2c52cc909d96fbca42d": 28,
+        "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f": 140,
+        "L28d7d0903ab9e10e706c418c31fac95109577cdea6": 2324584,
+        "permanently-locked-treasury": 500000
+      },
+      "block_count": 7,
+      "branch_work": {
+        "001ed9ac17cdaf36e108c07fbaf15d962a6c7f29f5e9a6096467ede8e949e9dc": 6144,
+        "002e05369949cd6af816adbafd302f6862b8d28b9b997843e0d59bf1bd5e3e7a": 5120
+      },
+      "decision": "selected",
+      "height": 100883,
+      "issued": 2824752,
+      "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+      "opening": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+      "state_sha256": "a86c520d857228a5402bd371997a9bda86aceadb2489e3a4928ff934ee60eae9",
+      "tip": "001ed9ac17cdaf36e108c07fbaf15d962a6c7f29f5e9a6096467ede8e949e9dc",
+      "transaction_count": 8
+    },
+    "c": {
+      "anchor": "337f84a08204df866d15c6c6c73fc338457b844d826a7ab06a741b1da736d1f2",
+      "balances": {
+        "L2899d50c4564bc888a3c86fcf849b782eb3cac6a2c": 0,
+        "L28af068eff2b58c139fbcfd2c52cc909d96fbca42d": 28,
+        "L28c8f8b18fe9896dfbbe8836a78d686e384b03096f": 140,
+        "L28d7d0903ab9e10e706c418c31fac95109577cdea6": 2324584,
+        "permanently-locked-treasury": 500000
+      },
+      "block_count": 7,
+      "branch_work": {
+        "001ed9ac17cdaf36e108c07fbaf15d962a6c7f29f5e9a6096467ede8e949e9dc": 6144,
+        "002e05369949cd6af816adbafd302f6862b8d28b9b997843e0d59bf1bd5e3e7a": 5120
+      },
+      "decision": "selected",
+      "height": 100883,
+      "issued": 2824752,
+      "network": "L28-V2-OFFLINE-BOOTSTRAP-RC-01",
+      "opening": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+      "state_sha256": "a86c520d857228a5402bd371997a9bda86aceadb2489e3a4928ff934ee60eae9",
+      "tip": "001ed9ac17cdaf36e108c07fbaf15d962a6c7f29f5e9a6096467ede8e949e9dc",
+      "transaction_count": 8
+    }
+  },
+  "successful_service_payments": 2,
+  "confirmed_recovery_byte_identical": true,
+  "unauthorized_approval_rejected": true,
+  "overspend_rejected_without_submission": true,
+  "replay_rejected": true,
+  "early_and_disputed_delivery_rejected": true
+}

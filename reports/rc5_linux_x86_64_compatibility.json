@@ -1,0 +1,69 @@
+{
+  "slice": "L28_RC5_LINUX_X86_64_COMPATIBILITY",
+  "slice_state": "COMPLETE",
+  "acceptance": "RC5_NATIVE_X86_64_HOST_PASS",
+  "base_commit": "ad90624e78f883d2cefd262e33419880075ea3b7",
+  "project_state": "FINALIZE",
+  "production_consensus_adoption": "ON HOLD",
+  "kit": {
+    "path": "release/rc5-linux-x86_64/l28-candidate-2.0.0rc5-linux-x86_64-cp311.zip",
+    "sha256": "5ff9a762ea28b5bfbb633825f879ef8435557d136bfd11187b43770861fba832",
+    "bytes": 7070789,
+    "comparison": "The distributed ZIP and both retained builds match byte for byte.",
+    "application_wheel_sha256": "9a44c0813664305dff17bbb99ac95e4a2844062aff0cc49e1decf0fa8d4bbaa1",
+    "arm64_source_kit_sha256": "a3396f2a0d9edcf2d04d97320dc2ae0b5c05a6e589ca933c380436fcbe42a552",
+    "native_dependency_sha256": {
+      "cffi==2.1.0": "aa7a1b53a2a4452ada2d1b5dade9960b2522f1e61293a811a077439e39029565",
+      "cryptography==49.0.0": "cbc77da8c523d5abd028635ba850a6966fcee2c82e2bf65a41d1d8afe0f98be9"
+    }
+  },
+  "host_evidence": [
+    {
+      "host": "Surface",
+      "platform": "Ubuntu 26.04.1 WSL2 x86_64",
+      "glibc": "2.43",
+      "python": "3.11.18",
+      "status": "RC5_NATIVE_X86_64_HOST_PASS",
+      "verified_installed_files": 47,
+      "provenance": "Operator confirmed the Surface result, installed-file count and all three replay commitments."
+    },
+    {
+      "host": "DigitalOcean",
+      "platform": "Ubuntu 24.04.5 x86_64",
+      "glibc": "2.39",
+      "python": "3.11.18",
+      "status": "RC5_NATIVE_X86_64_HOST_PASS",
+      "verified_installed_files": 47,
+      "provenance": "Operator verified the saved installed-results.json and confirmed the file count and all three replay commitments."
+    }
+  ],
+  "host_verifier": "tools/verify_rc5_linux_x86_64.sh",
+  "checks_gate_host_pass": [
+    "published composite signature vectors and negative cases",
+    "installed-product verification",
+    "independent full replay of each retained history",
+    "production startup locked",
+    "public peers disabled by default"
+  ],
+  "state_commitments": [
+    {
+      "history": "economics",
+      "blocks": 25,
+      "sha256": "3b1efad37230d2fad6c2f2f7d6d9119fee7d81525fb1d80215bdda1423c25fa4"
+    },
+    {
+      "history": "integrated_policy",
+      "blocks": 322,
+      "sha256": "0f12050760ed29d77424be47113c3b0faf757200255a27eeb723ade961b5b323"
+    },
+    {
+      "history": "hybrid_ownership",
+      "blocks": 302,
+      "sha256": "5e0d05e58ecca9f505541d60d419a313683a25db0870840e739daec2885a0732"
+    }
+  ],
+  "closure_review": "Local inspection verified archive and wheel integrity, verifier source and protected-path preservation. Host outcomes are operator-supplied. Existing installations were preserved.",
+  "design_alignment": "PASS",
+  "physical_acceptance": "BLOCKED_EXTERNAL_DEPENDENCY",
+  "three_host_execution_authorized": false
+}

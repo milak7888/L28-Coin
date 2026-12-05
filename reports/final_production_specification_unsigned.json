@@ -1,0 +1,51 @@
+{
+  "scope": "L28_PRODUCTION_SPECIFICATION_IMPLEMENTATION",
+  "base": "81d519ca96a2ae5499721c20b0d9e1fc4e526a0c",
+  "descriptor_sha256": "884485eaed633ee57401e588d6cdca418a15db773ab6601ed7099cfe2767078e",
+  "state": "IMPLEMENTED_PENDING_POSITIVE_MIGRATION_VERIFICATION",
+  "production_adoption": "ON HOLD",
+  "publication": "ON HOLD",
+  "opening": {
+    "height": 100877,
+    "next_height": 100878,
+    "issued_atoms": 2824584000000,
+    "named_owner_atoms": 2324584000000,
+    "locked_treasury_atoms": 500000000000,
+    "new_issuance_atoms": 0,
+    "transaction_count": 0,
+    "channel_count": 0,
+    "historical_provenance": "PROVENANCE_NOT_ESTABLISHED",
+    "state_sha256": "1fd36329ab12d7f52646427cae7583e231be190984081e50d251076facce0a48"
+  },
+  "verification": {
+    "focused_pass": 24,
+    "affected_regressions_pass": 93,
+    "method": "Unsigned descriptor check, ratification verification, source CLI opening replay, rejection cases, public cryptographic vectors, retained branch replay.",
+    "replays": [
+      {
+        "profile": "atoms",
+        "blocks": 25,
+        "state_sha256": "3b1efad37230d2fad6c2f2f7d6d9119fee7d81525fb1d80215bdda1423c25fa4"
+      },
+      {
+        "profile": "policy-review",
+        "blocks": 322,
+        "state_sha256": "0f12050760ed29d77424be47113c3b0faf757200255a27eeb723ade961b5b323"
+      },
+      {
+        "profile": "hybrid-ownership",
+        "blocks": 302,
+        "state_sha256": "5e0d05e58ecca9f505541d60d419a313683a25db0870840e739daec2885a0732"
+      }
+    ],
+    "production_startup": "LOCKED",
+    "new_signatures": 0,
+    "mining_searches": 0,
+    "network_connections": 0,
+    "design_alignment": "PASS for the offline implementation"
+  },
+  "limitations": [
+    "A genuine jointly authorized migration and post-migration replay have not been executed.",
+    "No exact production-domain block or independent physical acceptance is claimed."
+  ]
+}

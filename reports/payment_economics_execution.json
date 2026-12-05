@@ -1,0 +1,2274 @@
+{
+  "acknowledgments": {
+    "payee": {
+      "6a130f2a47d7eccb7d0f5b9cf3ff2695c8ea938110dc646b1e56ca0bf49f94a7-1.acceptance": {
+        "accepted_at": 1796230964,
+        "binding": "ede07c7a629282d4a337db0860d30c903e92a4ce77d741663f87103ae78fd744"
+      },
+      "be3160aace510528e63d554c6d71481dca776f851b27f22b5b2904cf91d44768.ack": {
+        "acceptance_sha256": "2facfd4ad9072c1563e624d574cc4917afadc613b46ede157626b254f8d7fb62",
+        "certificate": {
+          "previous": {
+            "signatures": [
+              "0e8ba634e315abea653c4e6cf2b89828e7c09ad3310d63af5e37fec56600dd3520619e055245958905f044670ae44261a02fe2b677f391b1a0c305a678ca3c0c",
+              "ece004cd6d882adb1ebaae1dec262e49c42ec609e0d1d828797fac993d66d0e4b5813dc86e1708d30f29f9c21315759ad65b236cb85664cd790b65046b0a8a0c"
+            ],
+            "state": {
+              "balances": [
+                1,
+                1
+              ],
+              "channel": "6a130f2a47d7eccb7d0f5b9cf3ff2695c8ea938110dc646b1e56ca0bf49f94a7",
+              "payment": "0000000000000000000000000000000000000000000000000000000000000000",
+              "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+              "version": 0
+            }
+          },
+          "signatures": [
+            "56c9569263ffd3272ed39ae9775cd803ccc30fb4a48f297ac801612f974082856b02b8b9d19cff0374ae1372a8b6771136f30b53d2dfac3067dceaaa47f1e306",
+            "722ad8ad56a401dad30672261ab1d797904374fc6ffd2443b5116dd3920dee731c48150e8e7f3d01cac09e303beb8edd6575d54b05b24df11425dfb063c13801"
+          ],
+          "state": {
+            "balances": [
+              0,
+              2
+            ],
+            "channel": "6a130f2a47d7eccb7d0f5b9cf3ff2695c8ea938110dc646b1e56ca0bf49f94a7",
+            "payment": "779ac7b859735f10ec95fa7bacead040df0667cab72c0532afafba70ab6fea1f",
+            "previous": "3682bbeed1528efea11c08c026747030ae8bd32b83b69db9cf0b78bc6ccb92dd",
+            "version": 1
+          }
+        }
+      }
+    },
+    "payer": {
+      "be3160aace510528e63d554c6d71481dca776f851b27f22b5b2904cf91d44768.ack": {
+        "acceptance_sha256": "2facfd4ad9072c1563e624d574cc4917afadc613b46ede157626b254f8d7fb62",
+        "certificate": {
+          "previous": {
+            "signatures": [
+              "0e8ba634e315abea653c4e6cf2b89828e7c09ad3310d63af5e37fec56600dd3520619e055245958905f044670ae44261a02fe2b677f391b1a0c305a678ca3c0c",
+              "ece004cd6d882adb1ebaae1dec262e49c42ec609e0d1d828797fac993d66d0e4b5813dc86e1708d30f29f9c21315759ad65b236cb85664cd790b65046b0a8a0c"
+            ],
+            "state": {
+              "balances": [
+                1,
+                1
+              ],
+              "channel": "6a130f2a47d7eccb7d0f5b9cf3ff2695c8ea938110dc646b1e56ca0bf49f94a7",
+              "payment": "0000000000000000000000000000000000000000000000000000000000000000",
+              "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+              "version": 0
+            }
+          },
+          "signatures": [
+            "56c9569263ffd3272ed39ae9775cd803ccc30fb4a48f297ac801612f974082856b02b8b9d19cff0374ae1372a8b6771136f30b53d2dfac3067dceaaa47f1e306",
+            "722ad8ad56a401dad30672261ab1d797904374fc6ffd2443b5116dd3920dee731c48150e8e7f3d01cac09e303beb8edd6575d54b05b24df11425dfb063c13801"
+          ],
+          "state": {
+            "balances": [
+              0,
+              2
+            ],
+            "channel": "6a130f2a47d7eccb7d0f5b9cf3ff2695c8ea938110dc646b1e56ca0bf49f94a7",
+            "payment": "779ac7b859735f10ec95fa7bacead040df0667cab72c0532afafba70ab6fea1f",
+            "previous": "3682bbeed1528efea11c08c026747030ae8bd32b83b69db9cf0b78bc6ccb92dd",
+            "version": 1
+          }
+        }
+      }
+    }
+  },
+  "authorization_used": {
+    "executions": 1,
+    "nonce_trials": 106,
+    "payee_signatures": 7,
+    "payer_signatures": 75,
+    "service_signatures": 6,
+    "signature_count_basis": "successful fixed driver path including 64 pool signatures and two catalog launches",
+    "templates": 25,
+    "total_signatures": 88,
+    "trial_limit": 12800
+  },
+  "blocks_in_submission_order": [
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L2833c41995a0655238b412cca8a50265412e38bc57",
+        "height": 100878,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 2,
+        "parent": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "3a1647a198243227acd45264e4fa2087a06e419cc19731587250d21b9ffe3202",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737602,
+        "transactions": "fa5b567cc208f7b0459c92e967eaff8f9fd82c76f5912b68b35f1a9b979c40fe"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100878,
+          "id": "1742577a75da560aef681aa48579032bf3fff7fafe2800fb89f7093d1b00721e",
+          "miner": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "timestamp": 1795737602,
+          "type": "coinbase"
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L2833c41995a0655238b412cca8a50265412e38bc57",
+        "height": 100879,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 2,
+        "parent": "056410d1da356f4f11c9ef53387a216f6a6d5c7cb59303bea99ee16083cd94e8",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "8c5ef451866d3b3efbf128a1d4d2b7465eb5fb8b8e4087ded50ac4d465a2097e",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737604,
+        "transactions": "4db8f4fefc2db71bda1d8ae28353993a1f5ba40068f1fe056abc24d55372d86d"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100879,
+          "id": "b4febd872520c28fd1af8b249358c2cc3b31031e7bdfa254428bdc32ea4955ae",
+          "miner": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "056410d1da356f4f11c9ef53387a216f6a6d5c7cb59303bea99ee16083cd94e8",
+          "timestamp": 1795737604,
+          "type": "coinbase"
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+        "height": 100880,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 2,
+        "parent": "224cd72d1ca9a2294f1335f1b1f2dc4fd18e75ee0720217feba524f685cb2fe5",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "b15fe21e6b3b2fc3877859801cba7f523c6c447c9e9279db98147506067fe8b4",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737606,
+        "transactions": "a0249c7800a9e7b89186ebccfbf9513c2fdf8a5c0e2dc7807b0e47ae537d4697"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100880,
+          "id": "58d6fbe00952673b7af01069ae96597932e024456fe5c0d748819f2ae943b437",
+          "miner": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "224cd72d1ca9a2294f1335f1b1f2dc4fd18e75ee0720217feba524f685cb2fe5",
+          "timestamp": 1795737606,
+          "type": "coinbase"
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "height": 100881,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 4,
+        "parent": "1a616525aeda4fe2d5fe30dc617f1658ab1b9876ffe4397c7799d1aa9b35020e",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "59067ff0d1d82c18dbc5d7a5d45393608a3b700e01dc07e414d1b114b108cdff",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737608,
+        "transactions": "cb7fd6392c7f85ce03bdd40da7dbaa5217bcda16f2b184eafc99090ba3288ea3"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100881,
+          "id": "84d2bd47a1477e44f615ba6401bc83d05c1e83f95b1449fdd2bf643c4e517f2e",
+          "miner": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "1a616525aeda4fe2d5fe30dc617f1658ab1b9876ffe4397c7799d1aa9b35020e",
+          "timestamp": 1795737608,
+          "type": "coinbase"
+        },
+        {
+          "id": "5f3ab0a5a5ca793b550f0555d6852fa07baeb69a996e2728ba0d523175837be6",
+          "op": "fund",
+          "signatures": [
+            "0e8ba634e315abea653c4e6cf2b89828e7c09ad3310d63af5e37fec56600dd3520619e055245958905f044670ae44261a02fe2b677f391b1a0c305a678ca3c0c",
+            "ece004cd6d882adb1ebaae1dec262e49c42ec609e0d1d828797fac993d66d0e4b5813dc86e1708d30f29f9c21315759ad65b236cb85664cd790b65046b0a8a0c"
+          ],
+          "state": {
+            "balances": [
+              1,
+              1
+            ],
+            "channel": "6a130f2a47d7eccb7d0f5b9cf3ff2695c8ea938110dc646b1e56ca0bf49f94a7",
+            "payment": "0000000000000000000000000000000000000000000000000000000000000000",
+            "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+            "version": 0
+          },
+          "terms": {
+            "anchor": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+            "deposits": [
+              1,
+              1
+            ],
+            "keys": [
+              "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+              "6011d152e6b9cefa1a93fde0fac6391cb5f0b8f343ca864f27365fb266cd529b"
+            ],
+            "network": "L28-V2-DISPOSABLE-ATOMS-01",
+            "nonces": [
+              "f809a74f2dc51d824e4c1d7462261df8488a36d959d6230fc6d9c4ebd3418bee",
+              "b47f0dca0fe8877b4c210a930f8f6355ecabdf15312f01484a97f6c5e8ec192d"
+            ],
+            "opening": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+            "period": 12
+          }
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "height": 100882,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 3,
+        "parent": "19b454307bdbcde7962435bcf33ea3692e596750bcea688050b9f413cad0047e",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "6df9b65a1d01227059fc0f6548424ab715b22dea9963e82f7f09dad5431f30c8",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737610,
+        "transactions": "18f4ed284266a5c425b73aa7b9997d3f763424f1db46156a75217661418458e4"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100882,
+          "id": "db5ef153b120cfc9173f47bcae4bec2bf5b375e4bcd9f703bfcfad17d1971042",
+          "miner": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "19b454307bdbcde7962435bcf33ea3692e596750bcea688050b9f413cad0047e",
+          "timestamp": 1795737610,
+          "type": "coinbase"
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "height": 100883,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 0,
+        "parent": "2bf6e3c1c311d3efe8c91127afe0fa4ba8974aab55a055aeea37c9a1cc2a2c07",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "a0e2b8aac47d86a1ee80e7dd8f019f13997a3e08aa336179428b612128c8be4b",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737612,
+        "transactions": "108386b6e53238273687136a7ac027eeacd51752691a40708df59b8913d27c09"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100883,
+          "id": "0c07478acff239ce2635ee07b9bb62450f1539e542b71c934f8b7f70436c2483",
+          "miner": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "2bf6e3c1c311d3efe8c91127afe0fa4ba8974aab55a055aeea37c9a1cc2a2c07",
+          "timestamp": 1795737612,
+          "type": "coinbase"
+        },
+        {
+          "fee_bid": {
+            "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+            "fee": 3,
+            "key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+            "network": "L28-V2-DISPOSABLE-ATOMS-01",
+            "nonce": "45602b22e2757211993893a2f5ecbc3bf6188dad07fb778f97e3d2f15beb3b66",
+            "operation": "c2dd591e821e8ddcdf28e8af21bac5285878ee9edf01590500973652db2ca901",
+            "signature": "df6ed2e1947e55fccb997859f57432c08d32ae8b8586a4c2d1878e25e96e207725684bdb62694da5487edaed362cc9ca6364be5efd3bb13edfb4291a5e67a209"
+          },
+          "id": "c2dd591e821e8ddcdf28e8af21bac5285878ee9edf01590500973652db2ca901",
+          "op": "close",
+          "signatures": [
+            "00126b4c4c94a39f1b99b1141e11b4377c367d66bf12b0fb876fe7065ac1b9788a284bded852b67aaaa22d53c9f55bd3b430a769422413710184ab5ecbbdde05",
+            "ceb020975b0f8533eb5e1c81cf3bed7b68a643e5b02377acb1fad1c4a28f44fd363414cfb843b0741e2cae4ef1c09c035ba4b612a74c8aa8a1af89ab9fa0b10c"
+          ],
+          "state": {
+            "balances": [
+              0,
+              2
+            ],
+            "channel": "6a130f2a47d7eccb7d0f5b9cf3ff2695c8ea938110dc646b1e56ca0bf49f94a7",
+            "payment": "33b0613bc4c0717fa0f056e29565e76ca96988a72e4ecb53a3e07424cbb54730",
+            "previous": "707040335dfaad419c7d711bd841c0f0588e7747aa91cfd0d00c00100c7d4654",
+            "version": 3
+          },
+          "terms": {
+            "anchor": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+            "deposits": [
+              1,
+              1
+            ],
+            "keys": [
+              "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+              "6011d152e6b9cefa1a93fde0fac6391cb5f0b8f343ca864f27365fb266cd529b"
+            ],
+            "network": "L28-V2-DISPOSABLE-ATOMS-01",
+            "nonces": [
+              "f809a74f2dc51d824e4c1d7462261df8488a36d959d6230fc6d9c4ebd3418bee",
+              "b47f0dca0fe8877b4c210a930f8f6355ecabdf15312f01484a97f6c5e8ec192d"
+            ],
+            "opening": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+            "period": 12
+          }
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "height": 100884,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 0,
+        "parent": "06725528e3b7b4ac22ab8cb735141bbc98c2488d8be3b1deb85d115c5f8e6316",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "ef44e47d9816ec1978aba32f3328e18d37697b444e4991c131a77d5be022d7a7",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737614,
+        "transactions": "ac080df57278da855c28b5fda2f088ff60de39c85a81b2bb64ded20b35815696"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100884,
+          "id": "77b4169686f474434215635592800d7b611bf45422bd4b5d6310e99139bb51bd",
+          "miner": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "06725528e3b7b4ac22ab8cb735141bbc98c2488d8be3b1deb85d115c5f8e6316",
+          "timestamp": 1795737614,
+          "type": "coinbase"
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "height": 100885,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 0,
+        "parent": "1ff1c5412455078e3497f363c6e4d9da8cbf944e5080cfbfdd965181ff2f87df",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "e893a7354ba6c89a9c31b0f44c3351b3dfc6da66a5c2c7a61a3139a732dc9438",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737616,
+        "transactions": "9b81833b21bb3401918995a3b40ec538e422e4fb1df42a3537aaa7c4d89c51bf"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100885,
+          "id": "5d830cfaa9f7ee68fe0d49a85c60c36729ca2b7e2505d83c0615984467db45aa",
+          "miner": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "1ff1c5412455078e3497f363c6e4d9da8cbf944e5080cfbfdd965181ff2f87df",
+          "timestamp": 1795737616,
+          "type": "coinbase"
+        },
+        {
+          "id": "2a19836eb3cbabe80dd73e7ac3c790ed6173b018f1c52b202908b147d1ba7774",
+          "op": "fund",
+          "signatures": [
+            "c3e309ed3db61c066322287ad7fa2c4f39147afd695acfc809211968efd3c08d87e18481b89bce5f81b044fd2dd0098f28f4d69b54da6932605bed4bd4cfb402",
+            "773fcc94002280c555e37f87f087fa0982e9d4b811754680e5da3678c2bafd533372270ce2cc24c25bb87c7f01bf53099be1f8c7d2b80296c4856bba8eefd90e"
+          ],
+          "state": {
+            "balances": [
+              1,
+              1
+            ],
+            "channel": "8c526660d4d094204f1499f1dccc41815683aefa6cd1c03e438121f89f7d1659",
+            "payment": "0000000000000000000000000000000000000000000000000000000000000000",
+            "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+            "version": 0
+          },
+          "terms": {
+            "anchor": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+            "deposits": [
+              1,
+              1
+            ],
+            "keys": [
+              "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+              "6011d152e6b9cefa1a93fde0fac6391cb5f0b8f343ca864f27365fb266cd529b"
+            ],
+            "network": "L28-V2-DISPOSABLE-ATOMS-01",
+            "nonces": [
+              "c4a862529de1aeb57e4bbb393f77812e372a268cabddb918dd89da21e73b6db5",
+              "c36e351da20d69485e4d92fe8f6488dc1bba6846e6831dfd3cb1cbe7a4b7a96f"
+            ],
+            "opening": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+            "period": 12
+          }
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "height": 100886,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 3,
+        "parent": "0c92b7bbd8a8330ab741d8ecf2850d84593a7251dcf8bd4c9bd0b9802aaee273",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "be09a236694080c57d9a51a28ffc21e4cb1f9886e140b5393532dd4e3497edb3",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737618,
+        "transactions": "28b67d6c1d5b7e81c4dd4d57675650a2716a3a3f9b9c26a8ecf6627bd6c339ad"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100886,
+          "id": "93f5788432ef937e24d7b3352ebfedbee9482a5e040207e40e37be6661735536",
+          "miner": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "0c92b7bbd8a8330ab741d8ecf2850d84593a7251dcf8bd4c9bd0b9802aaee273",
+          "timestamp": 1795737618,
+          "type": "coinbase"
+        },
+        {
+          "id": "9d4df3747eb92e7fab5ede488f6516b149b59d56c9d1a1a7e5ca07415b08c718",
+          "op": "close",
+          "signatures": [
+            "9337d8912f85800afc31537554e694207d492f9c4266db30f17995f7b916759b899c60fafe18ba88716df603aace0dcffeed031c270e927f93b91d83b6d16304",
+            "e1bda5a8e394dd06f35e03ff13150410b25336f15e896aabe74c1d3170c8fd17af2b225bf8ca4fe83971f1adb6a68f297ae18c83d6f92081dd933e2fd4fc3306"
+          ],
+          "state": {
+            "balances": [
+              1,
+              1
+            ],
+            "channel": "8c526660d4d094204f1499f1dccc41815683aefa6cd1c03e438121f89f7d1659",
+            "payment": "0000000000000000000000000000000000000000000000000000000000000000",
+            "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+            "version": 0
+          },
+          "terms": {
+            "anchor": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+            "deposits": [
+              1,
+              1
+            ],
+            "keys": [
+              "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+              "6011d152e6b9cefa1a93fde0fac6391cb5f0b8f343ca864f27365fb266cd529b"
+            ],
+            "network": "L28-V2-DISPOSABLE-ATOMS-01",
+            "nonces": [
+              "c4a862529de1aeb57e4bbb393f77812e372a268cabddb918dd89da21e73b6db5",
+              "c36e351da20d69485e4d92fe8f6488dc1bba6846e6831dfd3cb1cbe7a4b7a96f"
+            ],
+            "opening": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+            "period": 12
+          }
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "height": 100887,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 1,
+        "parent": "0a75f1eb9fda942c2a3cc6f78e363158aeb6e77c72e69015dff2c4f0fb138690",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "4d356320ef6744000a37346d273dcb54f16ef1013e008faa1a606d80981dacfc",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737620,
+        "transactions": "4fec54a05a2dc16e660b7b85bf352a1b7050b0ffa8df9bd25dd461c824d32841"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100887,
+          "id": "121d2546b6033f1ff518597d18104d1015859f4cf2228721f66cf4907a1122a4",
+          "miner": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "0a75f1eb9fda942c2a3cc6f78e363158aeb6e77c72e69015dff2c4f0fb138690",
+          "timestamp": 1795737620,
+          "type": "coinbase"
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "height": 100883,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 3,
+        "parent": "2bf6e3c1c311d3efe8c91127afe0fa4ba8974aab55a055aeea37c9a1cc2a2c07",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "2fb0645724ada2abb34031597e9d41c77322de915056036b931610c25234ebb8",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737612,
+        "transactions": "8cf069d0224f5d3a86270d030959d96fd10587ab3ffb040d0846b89c5c2ef123"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100883,
+          "id": "0c07478acff239ce2635ee07b9bb62450f1539e542b71c934f8b7f70436c2483",
+          "miner": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "2bf6e3c1c311d3efe8c91127afe0fa4ba8974aab55a055aeea37c9a1cc2a2c07",
+          "timestamp": 1795737612,
+          "type": "coinbase"
+        },
+        {
+          "id": "01fd6e22e013437eb9913f6dc4fe42d70dbb6c2384bf9d341a2bc3d25ce374cb",
+          "op": "register",
+          "signatures": [
+            "0e8ba634e315abea653c4e6cf2b89828e7c09ad3310d63af5e37fec56600dd3520619e055245958905f044670ae44261a02fe2b677f391b1a0c305a678ca3c0c",
+            "ece004cd6d882adb1ebaae1dec262e49c42ec609e0d1d828797fac993d66d0e4b5813dc86e1708d30f29f9c21315759ad65b236cb85664cd790b65046b0a8a0c"
+          ],
+          "state": {
+            "balances": [
+              1,
+              1
+            ],
+            "channel": "6a130f2a47d7eccb7d0f5b9cf3ff2695c8ea938110dc646b1e56ca0bf49f94a7",
+            "payment": "0000000000000000000000000000000000000000000000000000000000000000",
+            "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+            "version": 0
+          },
+          "terms": {
+            "anchor": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+            "deposits": [
+              1,
+              1
+            ],
+            "keys": [
+              "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+              "6011d152e6b9cefa1a93fde0fac6391cb5f0b8f343ca864f27365fb266cd529b"
+            ],
+            "network": "L28-V2-DISPOSABLE-ATOMS-01",
+            "nonces": [
+              "f809a74f2dc51d824e4c1d7462261df8488a36d959d6230fc6d9c4ebd3418bee",
+              "b47f0dca0fe8877b4c210a930f8f6355ecabdf15312f01484a97f6c5e8ec192d"
+            ],
+            "opening": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+            "period": 12
+          }
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "height": 100884,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 1,
+        "parent": "23ccea4107851ffc4817266ec6bd95da6fde29bbcbefb7c03e7dae9934842230",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "5ca01471c50b944e96ed1eee15c5378af536aa2ecd0a5f2c41442b329707cb90",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737614,
+        "transactions": "9912a04757dd95560c3db94a37fba42af0e9a996c2b4acfa4d556704f27084aa"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100884,
+          "id": "851b185a4e575c0ade28a95164f7b5ae60460c6a3b4f75182b52811b59f67d9f",
+          "miner": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "23ccea4107851ffc4817266ec6bd95da6fde29bbcbefb7c03e7dae9934842230",
+          "timestamp": 1795737614,
+          "type": "coinbase"
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "height": 100885,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 0,
+        "parent": "331c9b4a1ac1cfade8b9638cfcf93f288434fa15ae242b55d0cb34cb2297c279",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "fe31a8593b09604ca027ef8f270287e3b1a881176f0604f9943be7c44fb0ddeb",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737616,
+        "transactions": "65ade1a0b14e1e03373df4b83b5c2ccd12f4117e89462f471d959f78f13993bb"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100885,
+          "id": "c7b8a9e85f961fc939e150f9bb9dd8500d76b98f770a6f8db1579a51ab85d9e0",
+          "miner": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "331c9b4a1ac1cfade8b9638cfcf93f288434fa15ae242b55d0cb34cb2297c279",
+          "timestamp": 1795737616,
+          "type": "coinbase"
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "height": 100886,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 10,
+        "parent": "1232f5c433b1ba358fd6a7e079db0f0e380ba603288b1723a39b4c33468c6eeb",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "b12f9266a056de39a113adb1778fd575224cc23c2583b247afd41b985aed513d",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737618,
+        "transactions": "2a32c919c8a3012161d2105ca837bd99d64dc1f06c9981835930bd53e5ebf9a0"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100886,
+          "id": "4d2dd4f7b6bb514a3f2f953d4f61bba39d115489a2efde9587c89885354595c3",
+          "miner": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "1232f5c433b1ba358fd6a7e079db0f0e380ba603288b1723a39b4c33468c6eeb",
+          "timestamp": 1795737618,
+          "type": "coinbase"
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "height": 100887,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 2,
+        "parent": "0a5bb483254eaa5b034e03c1f4b7d4ef0b204a23e196246e16b215dfad7c68ef",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "43457315e61168fd67125ae3f5da2ed20e1ed539697f1c7d6f333ca0740fed33",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737620,
+        "transactions": "339d2eff618b986590d0f80ebe2c3aef1ed77af6e2f19cdd1d4988526d4dc7e9"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100887,
+          "id": "89a6d011363758548f2a82db819b9be1dc742cefd9e8cd44d4f7df6ff37cd6b5",
+          "miner": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "0a5bb483254eaa5b034e03c1f4b7d4ef0b204a23e196246e16b215dfad7c68ef",
+          "timestamp": 1795737620,
+          "type": "coinbase"
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "height": 100888,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 30,
+        "parent": "027536ec7867e42155d6999ff3a5cb7455b731c45a575211cddd67f0bc8763ed",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "90a76e212800ad3658bf3f2b901246ad09d506c7881b292fc337ebe077d5e5c1",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737622,
+        "transactions": "a7ee8c4d12700cddc39434644e02f178fd01e8332fae9c023c5989b2454f6e23"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100888,
+          "id": "f7a151c1c36818e0b36ebbc4a1481752a91a0ce881fbf7504f4528cca52280f6",
+          "miner": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "027536ec7867e42155d6999ff3a5cb7455b731c45a575211cddd67f0bc8763ed",
+          "timestamp": 1795737622,
+          "type": "coinbase"
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "height": 100889,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 1,
+        "parent": "0ab9cccb1e74e3e2e3fa7fd2cff47c93d1973a737f5308f9624b93bd6b38cb95",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "46cab9b6c4887e65903eafbb76e35ea99c04a3dff4eb0cf022643505f3db3257",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737624,
+        "transactions": "706be2434f7bcbcdd59d069e33173486e95dfeaf1df3bfd5f7975499b18a8003"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100889,
+          "id": "e2fb71c09621a5699ce5d240e49d30c1b9bd3db204a8bf26447da69df6bc3290",
+          "miner": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "0ab9cccb1e74e3e2e3fa7fd2cff47c93d1973a737f5308f9624b93bd6b38cb95",
+          "timestamp": 1795737624,
+          "type": "coinbase"
+        },
+        {
+          "fee_bid": {
+            "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+            "fee": 2,
+            "key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+            "network": "L28-V2-DISPOSABLE-ATOMS-01",
+            "nonce": "02cf37ba29e8ee9d9646af7b245f983ea637314c618f6de8e2f3c04c43173d83",
+            "operation": "e3432784d62402dce94aaf6f2a04394165e1e9b4385c0c268e5430f318196866",
+            "signature": "6ddd1e7ffbf5720c0efb563d8059d256d0f69c7f7239655b5d9bf080ceb9bc7521ad124530ebfc3ed62e107c85920b6e7b5114bfa0e14241611854448516140a"
+          },
+          "id": "e3432784d62402dce94aaf6f2a04394165e1e9b4385c0c268e5430f318196866",
+          "op": "challenge",
+          "signatures": [
+            "fbce65ec69678c6b4407a10d7354b9228be14f99dd0f34116a1a5d5e23624b0175c667b2b2614a9d05ba54ac71afcc505ecc6934d78a8f5bf49e118a3fe9310c",
+            "80c72a8288ccd8c143574ba9cf2cf499fbd03305b03c8fcf06b9bb62795bcb77277752291c2bbccf4a742aa241c0db26bac78c56ee9f41a5cb29e5f044675309"
+          ],
+          "state": {
+            "balances": [
+              0,
+              2
+            ],
+            "channel": "6a130f2a47d7eccb7d0f5b9cf3ff2695c8ea938110dc646b1e56ca0bf49f94a7",
+            "payment": "33b0613bc4c0717fa0f056e29565e76ca96988a72e4ecb53a3e07424cbb54730",
+            "previous": "707040335dfaad419c7d711bd841c0f0588e7747aa91cfd0d00c00100c7d4654",
+            "version": 3
+          },
+          "terms": {
+            "anchor": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+            "deposits": [
+              1,
+              1
+            ],
+            "keys": [
+              "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+              "6011d152e6b9cefa1a93fde0fac6391cb5f0b8f343ca864f27365fb266cd529b"
+            ],
+            "network": "L28-V2-DISPOSABLE-ATOMS-01",
+            "nonces": [
+              "f809a74f2dc51d824e4c1d7462261df8488a36d959d6230fc6d9c4ebd3418bee",
+              "b47f0dca0fe8877b4c210a930f8f6355ecabdf15312f01484a97f6c5e8ec192d"
+            ],
+            "opening": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+            "period": 12
+          }
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "038b119d8e1cb95421ec2c35df8fd0bb60a7fc662520810fea8728ab34b29fc4",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "c4eb4a205175fe8d508d1f34ec03546198650e7a0ea944500080e0aa386089ab",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "a30b0c0d560086d41675618626298ecba626f1a48e586a52fa34eaac0b702d402cf0c81d3c911c6ad79cc79898f9c221c4c2ce6f2f4fa21eab0715b6bbb4a206",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "06631b23fbd9be8781459e10dae331e4531bb3bbb885303488398c862495dd1f",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "ae32c53a12e08e14c50c4b721288fe899bcd78126ae6609c776e76dd6f909dc6",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "a3e9ef1e7b308b1e2ed8512ce6a8cedd14315cb8b814b6ee2598aaa5c2db907926f215019dd2b76bc01548699ef3d1ead6e941d16b5bbdbf0cbc8bf57fecc50e",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "0a99ad98b8eea7bfa7084bd743270428fbb080224c0f2f3a65024ddecbd163fa",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "81c5e9d210886217ef742d8c4a93c8ccb940a7fe6a52fe7ef99373101e988a27",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "b75b1c33be7543f878b6cce3400a0e7a2ebc57ce4b7ec7e4446b41046c6c8d1a255b65cfdd98adf4717163d800bbfce59f80b1d13e325f38094bd2d4b89f2008",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "0c492aa737f8be429b42b59fb4a5375bee82ac22da284143cbb662b6bb6898c0",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "0b55b043364558a6a6aabfe837e4699a684ec940dc2a6049dcdcbf6e04b4f529",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "da32d479b24d86accf0ff1c3cff272ad46b89977a1f31fd0497ffe860b91b67e979a48375ad6e836ac5c4133fce372e92f0689cd6495db00e7684c081e24eb01",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "100237d4423b2766e8e08f22282057889a4836f6d61931fd297e24aca7b4a82f",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "99d558b0a79fb8be544b115a4c297346d0ce10321e50c4ac340f1ccfa371ce62",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "6da7fc1f2317df7eae5484bc3cb63fab821cc46169b60fcf35d57c4a9534e203250eb2f8424e92ccbd1d33b25979a51d580d26a4e7ae517d473c16605e622d08",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "10db8dcfe94deb8a7a065b1ec33cff379f699971f23984a22aa3202472402a07",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "a373dc07afbe0705875740478054fc66bf771b14ce6534e100036fd9220a3551",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "0f9a5930e9c7731416b7afe9b28cebd4f22729b76375c2344a5f03ce89f61044b711121a23146634b4697996bd161cf7020051fd347d35e68219852b2aa2870f",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "147b4add7226d7df00c3d7214e7a6711dd7c8f15335ce1e97fe6124d7b59f792",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "fb38c52bf609ec106cc5a8e29e9371128ae3c5fd4408ae88c39a1baf3f46457a",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "72535b4a66d5ab5708d4e5121570018d7e9c12ff54b6e11e820ac0af0b6cff634c2cc3a6d831caf8d8123eefc039e2d3a7ffe974bdf65740c5bb0f5c8694cd05",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "17ba138fe58d22db1baf94f2a149af1b71a1165d035bc35ad2d9cc400817a67d",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "4d36456c694ab7cfa517827ac3becb7b73e810fae282ef65c9470903ea14c00b",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "085d1a0bce2c3f07cff36c04bc10587a7b1e8cc3314ddc5e9040b950c781509ea82c74baa327136b50b90e7e7e2137da0a34110a06ea0ff94cf46bc25c579c0a",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "217d9e0d14129dd6eea259f4616628630b153aa6526f5c0b3c55d2c2c82d5a6a",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "a0f57c4b1379458e37cd31714c119c46ecc6a7c628eb40a54a6b3b3480476fd7",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "fd2c9597f8309c0664aeefa62d9f3eaae6ed57dd5322a8967120c8e025baa249d4cc21ed566f3008622ce062fd3fe73057167ad4a8fe7c578c642bf7f08ebc0a",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "2df1b6e0e6c9222aabc32c9aa39fda38e78efa77af24a35399a40577022b71bc",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "996cf441c44b8ec14a7557200a565c1d1a0179a6285a60a76646a86de340c886",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "dd052b201318526db6c24b96a60601e6f524b4927b6d1e30898787d0bbc9d17f5994b1b2e5f1e077af79e3362f0e019d85c18539c072006ae74cb6ad6c9ef405",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "31b428d9a7b3550bd4b82060260308de0cb7165963c6ede87028e50972c8fc3b",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "d7bf630e896313ecbe5b642b5a615299e330a85ff00a025d4ba43224e17d5fcf",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "9659039e4f511293b946f747311d984641dd92e40de8e33e72bcb7cd68f2eb25035fa61007be145e925fc7bc6ee192c6426c08e6f73f0f6ed151648c0dd66e02",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "345b9556e1cefd15d96dbabf35e91879fb1c5d6373fde288080c11c99cb0625b",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "d044e9385f26bb302191accec7a487e9525f97242540d37c1933098306d60a4d",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "4cac898a79d53523869f68e08507c2d35efe258fce29e187c30532bd477388a06e3ffb6a2151161bfc9b3196a9ff0ec46e2dfc19ef8e1d1e2f326189cf3a580b",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "39ce3c6f8d1955945eba921e1b85663d16ebd2de6aee19493884318b6d1b24fa",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "0b1a8c529416bc58eb2179a81ad113249be46467b9bbbf2802c42753ad38888e",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "cde54e8ec741c0f4a1610ceaf9f94cd445b9f7a100b2009925761667334bbf938ba0b4c88c966a842dc30fa339192296b93e76641dfb443066d61793ed357c09",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "4a94e64899920c9311bd319a869e02d1d4632c5b17a56c181fc594222a39b6f8",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "d65b128c91f37ab4e4461457527de90ac09584e0c0e296ce67a3ba7cb49f8acd",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "896b207ea386ce75c3aac9333935591347ca08166fb7f077cd61ff00e52e8ee2313b413babef05e3e93b85f794c771ce40a2e39da223b2decf1b4e14b52a0a09",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "510658e2945c4a83cf64eaa6772f680ebcb7c64006756db47c4f8f327768fcc2",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "d582e93a687b73ba6fbfeae14b7b30e150add21d9032e77e18944ce357cfa6f5",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "d18c807891af8e8194c8ec6f654302ff2b6624df7fea4e2d4eda63505957e1dc329a169f3c5cdfe1cbc2b7f782126a0650a95b35eb8051751a441b4fe6eff90d",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "528a92cf79fca8d65db5828f46f818bc33aac928c80de39cb6771ab8e7db9a73",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "b4c22f62624b1e304843a75e3d4b983054dc425667ef9f433ca48557c714de4c",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "510b2bb1acfd21ec1bf0fbfb502789ff173dc1a792188885bd66933b109743d6db9e967727a85df5b51ac483035aab1949c64a5ca94240a6685ffabd48121905",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "5a8e66c49e40ed00c4af2fdb4d335a5e56bfbdf7f647240c4bb46c8ea2ad56f7",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "00fb10f16ad50c2a4e77c729c87899e8f9f7d165a82b7a4a971dc878543f4a3c",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "af144c625a8dc47be63a1c26da0b8ad46d938696d106a93cd3bbbaf11f249e5dc6dc8428ac4f223076baef5e5c3d01e3f003605b0b6e0668ce8dfe1a68f5ec0e",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "5b8547e31d8b1a835cd57453d2913dfbd79bc85bf74454fab90d194f21986ea0",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "8a545d8b0c3fa2c752a9281ba38f0c169bcd49eca5102977a155e5b9967b9a6f",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "17d037a2e5f697821e33f811d903c20ea390a898f8ed4e48cd92d71ec2aa7b949e7546085bf95b3112e1bafe7d955b9886b96cc553aa8656d21783f8e3bd8e01",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "5e830276412df16573e0f6bd044fa9562eb1ea84fa64d4511b6fa2b766bf6d2d",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "03efa001454613a73d5a8b9d6a22656a3eebdc97a021e772eccaf87f918292e7",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "4bcb51491e08f8847c368eaca638c1037289ae2080a551ab84b1428a0c3bbb6d2fe1151c3cea13ed8bb2f9a7cf81957f549ebb5594b2e03ebf4c315f77e4340e",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "5f1f4625579d73999f77198c17f29719640a9c64b0ebb2523519ddb84a8da645",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "1118cdf3d6d7d11ff2ce73eadfdace1fbe58590db7b4c1c682e4ab383babc70d",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "70c4714f13f8e3f67e806b32b2422af5853f4388efe8926647d630a7e78fc2957b0d12232cc12cab295062fcf8fb00388277ce004a336135217de616a410f301",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "691cc3e631ec87998839efaaf025966f4ca47969d72d4950a8742de60f904bc8",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "0bc049aed2d29d00daa4903980f121789be3480635be2fb6d384d01fd1332bae",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "5021040f1ef1c93286238cbbf56d0f931ebc82e887a4d398cfaf24c639c3cfa210168e2e17255a11e1e32a4045b7c8ceb33b841b2314f1bc5c237675b9d71306",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "69bc96d5ba5a461395215039f776a0f68cd4e587083d12c85d937299a978b5f5",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "53e2f6a02a8ae6b01ee97fc49eb7a2a9c54158daf2cd4d9ea00cdd58f60d1f1a",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "5f050fe26cf48a370b3cc8ac398b6f2ae14049167e125f3722539a3202882ad964ebe4c178e0d5efdd5c713602ca9e2316a4bf8a934971504310faafbec3c700",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "7a419f3351dcf4b4d67d16cf2d325ea201a3110f673f64660a838bb7e3c1b840",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "d115bbd9d2d4053e85fdfee154c8d64b5f2887739896222d2c31dc6fb8d15f6d",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "2b5d81e432e67735036d637f7ca55725e02de53c512e7b4ec9a4163794e026aca498adae44c850ea3657d1bf5ac83c75cf0902f89071dab9cd0035cf32b0b606",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "7a63487895c2b49d07731e2f970311b427417edb6e41386385659d781081f574",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "d38cad3e6539a0caa9d3aca86387329cef77234ce15318b278b5feef8d3c711e",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "fee9b4367fdcd3779b927a992cf7936265355e5c2c443045bc618b30c20f259935fbe0140278b521ae2afbc9e7052e8c0ce779b394ff94e8dfabe5aa53376303",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "7b35b5b95634891bce1271b589933f801688f789e66cc204832967f68445ad81",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "8a914aa253ec1aed7706f7d226f9c77cbdd0a16abafe644cdf36154b9773a968",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "c5639bd2dccb07abbc33a38f3a9185fe276f8e44449928ba5593c086e754b108b456cbd32557d670d0c2f961472186d5f8b10d9303246e47803dc1c90db40800",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "82ff183017c8956e9d9aa920d950b0d7988e4ccb9efb434c1755b7d0eea17d73",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "f8bf9f271cc51b7c1c18706ceac28f914bbfe9dabfb31481b11eb33839206016",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "08a9ac05d66e844aa8930f637dcd6b131d076cd683589d93de0df290b95abc13fcfe8a030ce4596b37f8d87282fd5a53b3e78e6e6a5db376f843cc345fb5b90b",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "8c0adf9160ff1398c32eb4e1c7cb0a097e5fd43db3f05aea0fd8e9f25f912bea",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "e03678c0720459e62c7af107efa99df6a89e02f1c8c633f32a0b932aa5d59373",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "126464d42ee98ec1f878a8a8a328a32b40c84ae544ea870e3d98fc94196ddde3ba8485f2de529c1f5b0ec7c36a4ad4faf202bf1de3f2c83a65201293e12b640f",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "91adf1009c769d3682e825aa0333f3b068999a8b9cbcb6871b9bcaa30148a50f",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "a3c602c4bd82f37bc3745428d6205966ed413995a2ee38bc40d751d993aec813",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "760d76f21277bb23f8ceaec37aa3ed8b7e8ff3ff6339f0c89bef713c634f70f79baf00655ae5807c3b5073a7b7bf8362efa0c23671ea324992b89ad6327f5701",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "931261c3d759d6e373bdb92b87ae55b419bb56707ae230045f88281b9f7b87be",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "ea56338ef1f1d72c849caa23f2d3c2b6ec78464d806ad81ef578d52050d9a075",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "ed68834110ebd2fa12e0f5857fac91270dac2a0ff26f6c510d4cc635befc6490439a06210175edf981fc6c984a1b29c12000a7daca83ee40d85b2f9960a0ba00",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "967ff670d8a605ad70b3e499401af6785d159b2cfc4d5541d5abde3c543b3332",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "df4c4559fba3281e3b74b40e30334fa3e039576be49804d94fbaa5f2636883df",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "38301af44ffedd66a00344f6d18fb409d44e118cac8a57941eae993237b727e56bdfeb7801906f1075072a2d8d63b4a0f66a54911a6373dde8a107b1f638e70a",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "9e557e82ee4afaa38b067b21a15d9ff653a70394136daf7c7bd81a4952093665",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "6685941609f014f3127c59f22dfc94641036b46ea4ec92d54d068b086fad434a",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "09299e72622b23e1652aa737b4bbdb0f4939c740a84939bbf51387aab96336def882c31055f9529eb542ae1db137d65ba5e0d2c5a6a55f4edc32dd1d41204609",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "a18f021660dadb496c15aad7a66ca4d055f2c1bf9f6d663858518a54c337e312",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "f2d2fc73bd3c58e3f9fce26d2e8c6a75edf315c893a9e4dda013dc165f635036",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "d9010bf67b7198eb7d6b0822059f0af1c39a41765619131b3504ff5aee79eb5e3ff5da46911c45b820265d2a5969b8130101f0b038b63dc6e3cbf02974cdec07",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "a2f577d532202a90eaeec8b3ef1b1f466b0cee4660f8db540054de8ff86213d0",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "bf71a1eb58be872d7358fc7cad52f458c97ac90a15ecf6657fb0f2574df0f098",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "c96bfec1962d312f9f38227b0cb8903770a74888ab481633fb5176bf56aaf7a1823a6949648eb4ac22028c94db8bdd2a85131527f92f09fa50e9b7cf6611b105",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "a34888055c4a7a338ca98e7489ff771aa473060ec4d57728d820b3dbf722b50c",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "8838f8859d7c0e4d0381fe3f44dbc10653227e4bf5fed7f62c1b04f9936024e3",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "66abccaff81c92e0b6989b93d0d2122b53f0e6330351d26530dba05ad9994bd4dc3e3eb9e0063089d69a86bf5d5c02b699b3123d29de84148f4c62e3f9c22a09",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "a3cc251b3415f306d07c88442f16acf5ff66d57881b15ae62b89e60967300581",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "9b441c96289cb3a2306339a94804c6dd43cbcd8761d76bc5fe1939e0051e7255",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "ff0ee41bc284a7e6b4c7bfa4cef8690989fddf4d960e8f00ca426e67abd243093db0204f8775ab5a8a5c80aad2437e06591faca7f26a31163672a0c6fa49ad01",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "a81390e3d1fe35acbea96601b0af708a76ff8142b163242281d3dd8d6960c08d",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "e2db618c0fc2d6b55427371660b7b5bd52a396333c0f08fc2246a6a17f30ec84",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "70554e5d20b0634bcccfdee51f36ee6c1d840cfb3aa978eadff3533b2b3e855d9ae2dcec6c8a41c86f4269958072fdfa1187b4b4d345402469c024abfeb56406",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "aac527daf1f242cb6fdd55baa8ffef496d1d0c809918c16b383ba6a7cb8aebb5",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "f7c06a8cdc1fe3243117dd60d637955669243b7048cfd2d4c37aef3edc8a4a07",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "49a08efdc7d10d30b524550d2401b7515a3c24d78541cdc80c41298c1e757a09ad645ae79b834d53cd3a1d1cef17165346919daeb165e5967982f27730e5be02",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "ae874003a6a98e9972175cb4ac6049d4f3305fd1ccd4047e53310fc8227e4c8b",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "285e49a13aae7946a5279b989086c71a3bcdaef9f9c036c47b1804e8c145f63a",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "ba4f9e13acb687805d542970c99cfc59dcc6083cbd085d35b6bf3ebbe21d65bbf2289d0698702770049f5cc60ee33ef6c3d150d12a9c3210fe9dabaaed4d400c",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "afda47871f67224d3b7f77b25beddde4709119c05fc0d971e501efe7389f175c",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "b591de6a5b9ed1a0ec925225dfd16382100a4f70b51702654b8b3c3d08372dc5",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "9c99667519dbbca175671499b6c521d5ce6e25de0f03c2b6cf8c8ffbbb258679f1ad9861a30311fbbe69643a92f64a5c7c3796ad2abf1469cc5c9b290dba080f",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "b648cd701b4d4c186817dee04c084112f60b398daeca41cebee3cb5de889a876",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "2218a890536599a07ef51a994b7a59dc4f69fe3f304909a5c9cc9f0c3029ffe9",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "2133986ad2641eaf6046ce22759029a6962f82ac4685d0cd94af2f35273e3354052339f0ce35672ccb4434ea1ec3afc342e4dd65c62c42a2e6cef17ed6cd3b0f",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "b83ecad217ed205c7b3abd7fa0517dd9fdb28351dbe4eb4cd552b59c3834504a",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "362d1db062215a76c983b4fc9e516ec761e026cb70225fbff6f4454c24262c94",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "59e2c464d173e39cbaea19657c6b32d46654acb333907db22e9712a7682348bf327ae0d4db9aeeba36cf222c70c5681614ce265f845fbf1d894207e3a5b38908",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "b9d6baf87d472544bdeb7991b090fbc088a15ed8c7cba6517adf2ffb6d1b62ba",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "6b59ea999b32d5d9be641769e9c56edfa1455d74ba7c6492582b82688a2aa02a",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "923b59cebfb172cb9dd3f8d7c620613b190ad69142ec3c96b734719a7525e7da38bb7276c5830b2382cf8216fce115ae66464b4dc5ccef8408cabaa82755b20e",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "bab8b12409d8d5145f6735719b6a454e6bb0be9d3d6f2ee4e8988dfeb5299eb7",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "0938a1b1ca376e51472d615023c59daa3663061a4dc6cebb8f5b2fef43319518",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "76810d4066ff8346ffc779b39a03a03da197e6e9ee80d47707160173a40dd245fe7bea07ab86d786e0968040a97888cda201619124ddedaa922697976f9d920b",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "bac3be65b0e816d6bf512e8e68f93c1030e504a73c27293d838dad699261223a",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "73c82d5a0112ad15342eb3d2e12242eb74fe9393c7cf0ef663451b4a1ebe074a",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "b5503b30934287444e76f0cb11581b46330be5bc2c7a339c078d1d7618beb4ff9ef842fb334658b601c2d0ad5520ddf5a2dd703e7ee3ab21194dce20a0e0f800",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "bd4ce3d02c4877a3d7a5c8ac0d71fa0dbf9df47e0745466682cb530d7be9c2e3",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "3836eeee05338da7d39348e31f6dd4177247c46815a04cc89c453eaec7f4653b",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "50b99b95034d246d0e492528242b1530dbc058af2501fc98f31b22696ae2ccad48890ec7f167ed8555125bf2848b23ca62aeebab375d4ed458211637becfe104",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "c01d82aca78766ff66588bf0bd5397cd12be8d31d5c23cbf40eefe90670f276b",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "3641a782a25ee636a571d429af7ba861f7bc5f6bae313629e4af97c0e73a0175",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "501e4e280c153f2b5d6aa302b7df80500689aaf65e625c2015e60b85a4a9121568ca636a5ee61a99f6aac84a0a202e03de2c6c2aad79bc2cc0508e8dcf123602",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "c4b3c09a8d86d0c57a13a395efc9eeba8a300202964e06523476a99f4ee47527",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "9210ab461033935f73220c8c56f88ca02cdfc5c5fa892b2c840b20afb1871ffc",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "f730ece1b156fdb048d7b1eff884e247ebaac8ad0c3d62f03cdfd677b2fc4facd5500ee5b8e0689f303d3c79954ae0c6474da039bfc4290c8ab6b312e70aa30f",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "c60685cd729a67c8824e4928e9ff2a878e81af36e27b8af38936e4a4bc1da870",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "d4254c204e448c62425f3963162e9b8a016de111f1a28c8aeedcf4e8a861d82d",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "18d9d6c824d0ab9001f8a611c1dd306b4b952cf86b5e72f5f848fff3d8f8af32e9088483dbd385d6dab96e64c729190788a0b9d111ad144b1c80cad579c7030f",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "c750e02d621f2096ea1379b999494ac973024268c1e9b60766ede83b7185ac47",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "cbeefa850c8f54e327f6a4d8c51c3ece479448d081d04d13b50e598c00b1b464",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "48e6dc5362db19261b803b8196343693eb055e0177bf7eab8b2a10a14b2716547c626d995c2829ac09106047f18adb4664bd5c59e7c25f61c983ce5e05db7b0f",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "d6f0646abcc450246803bca01a78d22698306503fc482250e51ab24b970075ed",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "be91fd431f0e450bf63ff7d8901f0f240b0a47f6e4f06945266729ed1742e81e",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "4b4660e9cc2ec139ffd4eb8a506540082de7800c129e7e69116fd6ce69734f78b9a99b464d1f6c7fd7ca20990f97dce2b8a0d480c8d45ff8dfb8263d63f55b05",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "d8b169a8e2b737894f898843f71a41e4de2a48603939f59689a86e012e6f554f",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "04c9f41be0d43b1213583a63ff983cd6b35ed6b746a3b8bd2f8146adc6368399",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "581033cb33501441b8bb79761034ea4a83da741df4be37bae0e5e4ceebf6f3fe9f96faaaad40d256f4c9448cbee9e6790c09e9a2a579fe417332b63347d1db0f",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "d915221758fb0998fdd987b47d17f9d41965f0a13e92cf71ca7e5e75ac4c2e6f",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "dda4930000385bfd3a64843ad094293e7a44b9ccb9d98385e065b9da126f6a92",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "73f43798740c2ab528612746679b66e54152ca499e1ef7de4b1806cd80e111de41cfa49e03dbc9127590829c8ebd0703a3a598551431ac30880c5c9ccb73f405",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "ddc19b1c7023981027728617ecf36c0835768e26c2978e8bae9090d5dd8ec27b",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "78c70b7285f687d831347aff4b9c2d5db8190e75aa0e08dc051b5f4ce4b830bc",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "46ef4c6b7d3b2cb34fa069f20bc49c2b72ae10d1bc2e2fc4c044a7dae6628eb8f503266cfb3aafd3bf0132a96ac81374db6b5f89ae35486fb29a0882db13f204",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "e00f485e2a138f8a76c998f8f81a61d82041ad24aa58d734e953849a0fca79b7",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "4b2184a0c19ac411e7bafc22af07c4dd6c9618c53317b32270280a7dee015212",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "45f2d8946df5ca190804fc3012a3a0057cddb7793d5f6068bb968fa9fffcd60e428a92a4d55740a1cffe4284acf651b7638761e227085e91568b44c884231107",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "e2c71de08c67f249512a4f3e39e6fd31a69becbec91fb8110b932e21177ea30e",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "1a03ef619f6a78b1db12397f138005e4019fbcf086d46afe7a2860b0fe823780",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "9d8f0bd3e8067d2a38863db69f79edb864947ae4ba6ef4bfa6159afcbab8f816cd8657a97b352dd05e446e960c837f5db2985d76bee05e4531d78f05b9fb4507",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "e2cfb57ab6614275849e177131124b9128991120c8f820a797d13a5dc72bc2d3",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "f185b28b437eae0b1a1f6e58e8673fea81521ce05346f0ff54e81000acc53d4c",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "0ec80a1e90750e67ae23b25b8df918d0e05cbaf4bed52a9fec2e78dbe1e6ceb7dc9c9ce2ddea2582a209c3aceef615121014c7dc1e8746356848e9139c17d009",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "e4878e3956ccec96608c4a62297826c9d42e6a75b9421ff5d9740f95795d8712",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "c3b2c4f391abfa9d39c658a569493daf80c1dce7d6363516024318c23e131d9e",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "d365cd226791e04b8037e29ba12bf5bafe1f9cce8a4664787a5ef9271277435c7868b7f79352322633f57a7191cd29b79b96ea2bc63a0a7362e06381a6f98d07",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "e902edbf48d4bdc6755ad9747155394c3f92266f90955d83302083d1613401d1",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "ee3875aafa4a418cb342db7e6f996251230ce138c3fee43485aeba8809dd6ef3",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "292f8edc9ea7c9fc7a06537d09f3f71eba8084a737fa182cd1dc6f7f225a89ddcc6df1cb9f32f6e2e799d32297dee15615dc6478641d411e737971fa12bc9e0b",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "ea4e472b623ec76c8c63a10d60365952e36fcbed1506326908d6094f9d55b73c",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "a508af878032b6977189a03f617c8efd817f5003b7389abfe475aa04999901e3",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "27b11ebbd55db337e365717653f9f646dc0325af19c83cfbd2bd05404f84df8034d850bc9c3cae029366ed5b7ad85a9c03a6e4798b4a968bd9296605c4e66402",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "eac7feba1977255d64c4ecf75d4d16afb3c2dde1925820ac5adc185367b085e6",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "88adcb6141e77078601afe8a72995738f16272273601243823c151ed22b8d591",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "47e1df3920881515e844e805f66d49e3393471fdfcee8984635f433240c8859c40f15dea0786548f2b7673a2f10c687ad5a2a2870a57e77e8c947b0ff0563e03",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "ec6369b76b0c57a73f581eae41c2b715ed30a4592e9efd5a2c1a4e944bbf2a18",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "621861c994f0be3c860dde0da4c7eb09ad5cd47110b96750bf71eeea3812b39e",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "f2128f75ada5b255d7f888671d44da4a167447e5d2a80a70fc2dd20f7302b8620eafc1b5e80ef5d280c4e8aaefcde35d7607125cabba567ccbee2d357085390c",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "ef02607e6a6be18515e0f0788171e4175a5d938ec271086c7eadf6655dbc93a1",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "8d13b862287ee4bd960ad106003d33fc266400a405b90d55570b657944d51c53",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "56d222d9dcd1f036adbf1f78a7f84561bdf21b6da3a1c45b8ebc44763486be623adf77bdbfd96923f8d337f50de5fae273f3f7c6c2110d1e4e74bfbe22c20d0b",
+          "timestamp": 1795737600
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "f175a2b26dcac34003684af77b5e9403c70b194a5dcdacac4b0e5773a38ad4a3",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "c2b7ebf94f3204b1719afdfb122894d9ec411277f7e1e67888ce456983f207b9",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "b5d463fd960e018258d63a7d1a42aa2b81da056de4c496913208f8a5bb50b91637b21812e5e4c2c13c6c5f9cf465ac8d10f616b7a440a3992637c104adec8500",
+          "timestamp": 1795737600
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+        "height": 100889,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 6,
+        "parent": "0ab9cccb1e74e3e2e3fa7fd2cff47c93d1973a737f5308f9624b93bd6b38cb95",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "c72ec768ec84db855a1a2c97742cb5b0df38fa6cd53c996b1d906a1e7d608404",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737624,
+        "transactions": "a3d9340dd3daae87fb85b14a1100708a95016a16ac654deb5ece52ec23947e35"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100889,
+          "id": "e21bd38ddf2a69c292883d3a9bf6fc651ad372395bbacbf79a4bc6d2b0846682",
+          "miner": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "0ab9cccb1e74e3e2e3fa7fd2cff47c93d1973a737f5308f9624b93bd6b38cb95",
+          "timestamp": 1795737624,
+          "type": "coinbase"
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+        "height": 100890,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 0,
+        "parent": "264facad619d2cfc9c53ed6c20bb7bde76eab5b03c03ef9239ad23e253299498",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "b7fe1ae3be70d7226acedf35ec845bc96be8be55b625d1c6d50e7afb0c4e6af5",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737626,
+        "transactions": "fd28ac0885ba1a209371627e7d6c7f1a2b106d3281b75f71e2b7587ab0fc3d4f"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100890,
+          "id": "b89d5d67b5029c5735f53f5204302cba7bf388ba3973d6feb6139958c6898526",
+          "miner": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "264facad619d2cfc9c53ed6c20bb7bde76eab5b03c03ef9239ad23e253299498",
+          "timestamp": 1795737626,
+          "type": "coinbase"
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "height": 100891,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 0,
+        "parent": "187bc8e450058b85dc29030509124f2212d7fa9b2e369488a8ee6b2a86a67581",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "628ad9c120ed46beff5434f13cf5168460e25f5c735b5806acea1ac36753632b",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737628,
+        "transactions": "6b4c27777ce2fa19dec631a80062533e472dd7794692dd119e5fc6a557429eec"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100891,
+          "id": "ce89f27accbdac4921cfcc8a0f047f170e1bc7bb3769d0d69795d81b4f8247fe",
+          "miner": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "187bc8e450058b85dc29030509124f2212d7fa9b2e369488a8ee6b2a86a67581",
+          "timestamp": 1795737628,
+          "type": "coinbase"
+        },
+        {
+          "fee_bid": {
+            "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+            "fee": 2,
+            "key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+            "network": "L28-V2-DISPOSABLE-ATOMS-01",
+            "nonce": "02cf37ba29e8ee9d9646af7b245f983ea637314c618f6de8e2f3c04c43173d83",
+            "operation": "e3432784d62402dce94aaf6f2a04394165e1e9b4385c0c268e5430f318196866",
+            "signature": "6ddd1e7ffbf5720c0efb563d8059d256d0f69c7f7239655b5d9bf080ceb9bc7521ad124530ebfc3ed62e107c85920b6e7b5114bfa0e14241611854448516140a"
+          },
+          "id": "e3432784d62402dce94aaf6f2a04394165e1e9b4385c0c268e5430f318196866",
+          "op": "challenge",
+          "signatures": [
+            "fbce65ec69678c6b4407a10d7354b9228be14f99dd0f34116a1a5d5e23624b0175c667b2b2614a9d05ba54ac71afcc505ecc6934d78a8f5bf49e118a3fe9310c",
+            "80c72a8288ccd8c143574ba9cf2cf499fbd03305b03c8fcf06b9bb62795bcb77277752291c2bbccf4a742aa241c0db26bac78c56ee9f41a5cb29e5f044675309"
+          ],
+          "state": {
+            "balances": [
+              0,
+              2
+            ],
+            "channel": "6a130f2a47d7eccb7d0f5b9cf3ff2695c8ea938110dc646b1e56ca0bf49f94a7",
+            "payment": "33b0613bc4c0717fa0f056e29565e76ca96988a72e4ecb53a3e07424cbb54730",
+            "previous": "707040335dfaad419c7d711bd841c0f0588e7747aa91cfd0d00c00100c7d4654",
+            "version": 3
+          },
+          "terms": {
+            "anchor": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+            "deposits": [
+              1,
+              1
+            ],
+            "keys": [
+              "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+              "6011d152e6b9cefa1a93fde0fac6391cb5f0b8f343ca864f27365fb266cd529b"
+            ],
+            "network": "L28-V2-DISPOSABLE-ATOMS-01",
+            "nonces": [
+              "f809a74f2dc51d824e4c1d7462261df8488a36d959d6230fc6d9c4ebd3418bee",
+              "b47f0dca0fe8877b4c210a930f8f6355ecabdf15312f01484a97f6c5e8ec192d"
+            ],
+            "opening": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+            "period": 12
+          }
+        },
+        {
+          "amount": 1,
+          "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+          "id": "038b119d8e1cb95421ec2c35df8fd0bb60a7fc662520810fea8728ab34b29fc4",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": "c4eb4a205175fe8d508d1f34ec03546198650e7a0ea944500080e0aa386089ab",
+          "public_key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+          "receiver": "L284255f6d330dff298a5cd1486802bca866efe8e59",
+          "sender": "L2833c41995a0655238b412cca8a50265412e38bc57",
+          "signature": "a30b0c0d560086d41675618626298ecba626f1a48e586a52fa34eaac0b702d402cf0c81d3c911c6ad79cc79898f9c221c4c2ce6f2f4fa21eab0715b6bbb4a206",
+          "timestamp": 1795737600
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "height": 100892,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 1,
+        "parent": "102b1932c41218ad1e6d46a9e88dd5da4c15ca209e6ab4d733f12c52c1537bf4",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "62ffed900277697f8eb2128b60837ad43483d7ec792e0e3d25eb18a0ba75cc73",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737630,
+        "transactions": "4d2a2c3513547b494ff93d32c0a87efbd2b18b7d178654ec05f068032c18598f"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100892,
+          "id": "2600473fabd24ad8bc4f918619485e84134b1e8012617c735a3b716f245dc4a6",
+          "miner": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "102b1932c41218ad1e6d46a9e88dd5da4c15ca209e6ab4d733f12c52c1537bf4",
+          "timestamp": 1795737630,
+          "type": "coinbase"
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "height": 100893,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 0,
+        "parent": "069ed8e88603f79325ae32c3d8be2c1765e697ed271cdd7291467194fd388eb9",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "241028b33b38d1d9fdfda12fc1db0c6fecf087f8aa02e19efa161e6336c9f01d",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737632,
+        "transactions": "2fe2424942c394e2bfa499879e48dfd0bc453365eaa4cd6a7e1b1673cf456825"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100893,
+          "id": "52ca229b554b24e241436af62ece592d99e4081308fd9a3c74513129f9562ded",
+          "miner": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "069ed8e88603f79325ae32c3d8be2c1765e697ed271cdd7291467194fd388eb9",
+          "timestamp": 1795737632,
+          "type": "coinbase"
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "height": 100894,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 0,
+        "parent": "3eef7dc2626da78ee719d8c50867d28036bb9bcaa808162442bcbbe15e415be8",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "80b0b9077ec4038602858f94f620db75caeb80badb5b7045eb665789c719a1ea",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737634,
+        "transactions": "fb8136b584481f263dd4fa1ccbb2c25a8c0278783e50c0459c6bb1a88047b50b"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100894,
+          "id": "2843de64da9420f65fe357bf95cd6c905ba76810bd1a15e5a4a38d7fff7be9c3",
+          "miner": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "3eef7dc2626da78ee719d8c50867d28036bb9bcaa808162442bcbbe15e415be8",
+          "timestamp": 1795737634,
+          "type": "coinbase"
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "height": 100895,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 1,
+        "parent": "1da7f29137e10a81448283542e7fe64a491843343512821e7ce524d94ac55c6d",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "99cf58764bbdf4d915169271d8d13717716b8044bf10d745ef40485cca141283",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737636,
+        "transactions": "b42f9f1e785b31ca195127920897f282bb06404291e4f6b1d473bde8ab36a5b6"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100895,
+          "id": "600f75f7f1fe43bf9bd022a073bfa8b2b7d102ef159474ce71c84f1a4ef556be",
+          "miner": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "1da7f29137e10a81448283542e7fe64a491843343512821e7ce524d94ac55c6d",
+          "timestamp": 1795737636,
+          "type": "coinbase"
+        },
+        {
+          "id": "121b9a67337d7621d9a7bf51372c08712a647059b74fbebd37a3bae893f20e8f",
+          "op": "finalize",
+          "signatures": [],
+          "state": {
+            "balances": [
+              0,
+              2
+            ],
+            "channel": "6a130f2a47d7eccb7d0f5b9cf3ff2695c8ea938110dc646b1e56ca0bf49f94a7",
+            "payment": "33b0613bc4c0717fa0f056e29565e76ca96988a72e4ecb53a3e07424cbb54730",
+            "previous": "707040335dfaad419c7d711bd841c0f0588e7747aa91cfd0d00c00100c7d4654",
+            "version": 3
+          },
+          "terms": {
+            "anchor": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+            "deposits": [
+              1,
+              1
+            ],
+            "keys": [
+              "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+              "6011d152e6b9cefa1a93fde0fac6391cb5f0b8f343ca864f27365fb266cd529b"
+            ],
+            "network": "L28-V2-DISPOSABLE-ATOMS-01",
+            "nonces": [
+              "f809a74f2dc51d824e4c1d7462261df8488a36d959d6230fc6d9c4ebd3418bee",
+              "b47f0dca0fe8877b4c210a930f8f6355ecabdf15312f01484a97f6c5e8ec192d"
+            ],
+            "opening": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+            "period": 12
+          }
+        }
+      ]
+    },
+    {
+      "header": {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee_recipient": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "height": 100896,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": 9,
+        "parent": "2f5579a633232ea94662d196c2ad69c872621afa2c3f1f4194d68373559884bc",
+        "policy": "l28/v2-clock-work/1",
+        "profile": "l28/v2-payment-economics/1",
+        "state": "3b1efad37230d2fad6c2f2f7d6d9119fee7d81525fb1d80215bdda1423c25fa4",
+        "target": 28948022309329048855892746252171976963317496166410141009864396001978282409983,
+        "timestamp": 1795737638,
+        "transactions": "fc7604c3feecc552057eebdd1319e3a6c01340312dfc7dc795a74743807c8a55"
+      },
+      "transactions": [
+        {
+          "amount": 28000000,
+          "coinbase": true,
+          "height": 100896,
+          "id": "2af84dd647eb7829f1ddb957719f2118035aadb76575af5e9c8c57ae243de7ec",
+          "miner": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "network": "L28-V2-DISPOSABLE-ATOMS-01",
+          "nonce": 0,
+          "receiver": "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "sender": "COINBASE",
+          "signature": "COINBASE",
+          "tag": "2f5579a633232ea94662d196c2ad69c872621afa2c3f1f4194d68373559884bc",
+          "timestamp": 1795737638,
+          "type": "coinbase"
+        }
+      ]
+    }
+  ],
+  "cached_image": "sha256:58145caec316fb5cec5f429064bb41a42a5e3984f19d048ab76c834949153076",
+  "fee_bids": {
+    "payee": [],
+    "payer": [
+      {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee": 2,
+        "key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": "02cf37ba29e8ee9d9646af7b245f983ea637314c618f6de8e2f3c04c43173d83",
+        "operation": "e3432784d62402dce94aaf6f2a04394165e1e9b4385c0c268e5430f318196866",
+        "signature": "6ddd1e7ffbf5720c0efb563d8059d256d0f69c7f7239655b5d9bf080ceb9bc7521ad124530ebfc3ed62e107c85920b6e7b5114bfa0e14241611854448516140a"
+      },
+      {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee": 3,
+        "key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": "45602b22e2757211993893a2f5ecbc3bf6188dad07fb778f97e3d2f15beb3b66",
+        "operation": "c2dd591e821e8ddcdf28e8af21bac5285878ee9edf01590500973652db2ca901",
+        "signature": "df6ed2e1947e55fccb997859f57432c08d32ae8b8586a4c2d1878e25e96e207725684bdb62694da5487edaed362cc9ca6364be5efd3bb13edfb4291a5e67a209"
+      },
+      {
+        "checkpoint": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "fee": 1,
+        "key": "ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10",
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "nonce": "02cf37ba29e8ee9d9646af7b245f983ea637314c618f6de8e2f3c04c43173d83",
+        "operation": "e3432784d62402dce94aaf6f2a04394165e1e9b4385c0c268e5430f318196866",
+        "signature": "a7934f4400fbc545efd2f7f192e8fdb923f67c4e956bd60932d9f1df67785de44ff82a26983801d183b3f624c5befc5f21c01e7ca7c6397bacc4055586c9a105"
+      }
+    ]
+  },
+  "final_independent_readbacks": {
+    "payee": {
+      "audit": {
+        "blocks": 25,
+        "full_replay_agrees": true,
+        "state_sha256": "3b1efad37230d2fad6c2f2f7d6d9119fee7d81525fb1d80215bdda1423c25fa4",
+        "tip": "3a6d9c36cca9e5c282519bf900b0d193b5f1ce7c3057dc723eb1346528409d77"
+      },
+      "status": {
+        "anchor": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "balances": {
+          "L2833c41995a0655238b412cca8a50265412e38bc57": 55999996,
+          "L284255f6d330dff298a5cd1486802bca866efe8e59": 84000002,
+          "L28d7d0903ab9e10e706c418c31fac95109577cdea6": 2324584000000,
+          "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee": 392000002,
+          "permanently-locked-treasury": 500000000000
+        },
+        "block_count": 25,
+        "branch_work": {
+          "091dd295c36c348afc804edf7b53c4b47954ecf9c0c4352a059b2a847b8e4420": 48,
+          "285073e58bdccb4d0faa9791c644af06714207e879a39fa2ef2e1f07704e3c16": 40,
+          "3a6d9c36cca9e5c282519bf900b0d193b5f1ce7c3057dc723eb1346528409d77": 76
+        },
+        "channels": {
+          "6a130f2a47d7eccb7d0f5b9cf3ff2695c8ea938110dc646b1e56ca0bf49f94a7": {
+            "deadline": 100895,
+            "locked": 0,
+            "state": {
+              "balances": [
+                0,
+                2
+              ],
+              "channel": "6a130f2a47d7eccb7d0f5b9cf3ff2695c8ea938110dc646b1e56ca0bf49f94a7",
+              "payment": "33b0613bc4c0717fa0f056e29565e76ca96988a72e4ecb53a3e07424cbb54730",
+              "previous": "707040335dfaad419c7d711bd841c0f0588e7747aa91cfd0d00c00100c7d4654",
+              "version": 3
+            },
+            "status": "closed"
+          }
+        },
+        "decision": "selected",
+        "height": 100896,
+        "issued": 2825116000000,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "opening": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+        "state_sha256": "3b1efad37230d2fad6c2f2f7d6d9119fee7d81525fb1d80215bdda1423c25fa4",
+        "tip": "3a6d9c36cca9e5c282519bf900b0d193b5f1ce7c3057dc723eb1346528409d77",
+        "transaction_count": 24
+      }
+    },
+    "payer": {
+      "audit": {
+        "blocks": 25,
+        "full_replay_agrees": true,
+        "state_sha256": "3b1efad37230d2fad6c2f2f7d6d9119fee7d81525fb1d80215bdda1423c25fa4",
+        "tip": "3a6d9c36cca9e5c282519bf900b0d193b5f1ce7c3057dc723eb1346528409d77"
+      },
+      "status": {
+        "anchor": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+        "balances": {
+          "L2833c41995a0655238b412cca8a50265412e38bc57": 55999996,
+          "L284255f6d330dff298a5cd1486802bca866efe8e59": 84000002,
+          "L28d7d0903ab9e10e706c418c31fac95109577cdea6": 2324584000000,
+          "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee": 392000002,
+          "permanently-locked-treasury": 500000000000
+        },
+        "block_count": 25,
+        "branch_work": {
+          "091dd295c36c348afc804edf7b53c4b47954ecf9c0c4352a059b2a847b8e4420": 48,
+          "285073e58bdccb4d0faa9791c644af06714207e879a39fa2ef2e1f07704e3c16": 40,
+          "3a6d9c36cca9e5c282519bf900b0d193b5f1ce7c3057dc723eb1346528409d77": 76
+        },
+        "channels": {
+          "6a130f2a47d7eccb7d0f5b9cf3ff2695c8ea938110dc646b1e56ca0bf49f94a7": {
+            "deadline": 100895,
+            "locked": 0,
+            "state": {
+              "balances": [
+                0,
+                2
+              ],
+              "channel": "6a130f2a47d7eccb7d0f5b9cf3ff2695c8ea938110dc646b1e56ca0bf49f94a7",
+              "payment": "33b0613bc4c0717fa0f056e29565e76ca96988a72e4ecb53a3e07424cbb54730",
+              "previous": "707040335dfaad419c7d711bd841c0f0588e7747aa91cfd0d00c00100c7d4654",
+              "version": 3
+            },
+            "status": "closed"
+          }
+        },
+        "decision": "selected",
+        "height": 100896,
+        "issued": 2825116000000,
+        "network": "L28-V2-DISPOSABLE-ATOMS-01",
+        "opening": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+        "state_sha256": "3b1efad37230d2fad6c2f2f7d6d9119fee7d81525fb1d80215bdda1423c25fa4",
+        "tip": "3a6d9c36cca9e5c282519bf900b0d193b5f1ce7c3057dc723eb1346528409d77",
+        "transaction_count": 24
+      }
+    }
+  },
+  "network": "L28-V2-DISPOSABLE-ATOMS-01",
+  "public_purchase_wire": "{\"offer\":{\"request\":{\"profile\":\"l28/v2-payment-economics/1/service\",\"message_type\":\"service_request\",\"service_id\":\"l28.service.text_summary/v0.1\",\"payer_identity\":\"l28disp_33c41995a0655238b412cca8a50265412e38bc57893cba67e8e7a53745128324\",\"payer_public_key\":\"ac56ec781abf667f657771678b3544d3f0ed858e841d69f92251715b4886eb10\",\"provider_identity\":\"l28disp_30e6e040ec249ca1e218d623eb103eebc67fa241d6f754cc8f713db6a3b05253\",\"input\":{\"text\":\"One sample arrived at noon. The laboratory accepted the shipment.\"},\"created_at\":1796230964,\"nonce\":\"51b687d0bd6f7011f6e601b4639d090144766f7259a58ffdd0291fe11adef722\",\"request_id\":\"ec324de0d6b3bb1b0c3360a0501e1b2286d2d4c2523e1947f17d131aaab440d9\",\"signature\":\"baf084c0815c182c3c8b3962ef70810209ffbe799db3ac6769962ed7cb212bdd36f091c0ea5a3ffc866a77778b954d733f5357e9fec3555f023b86a34aba7e0a\"},\"quote\":{\"profile\":\"l28/v2-payment-economics/1/service\",\"message_type\":\"service_quote\",\"request_id\":\"ec324de0d6b3bb1b0c3360a0501e1b2286d2d4c2523e1947f17d131aaab440d9\",\"service_id\":\"l28.service.text_summary/v0.1\",\"payer_identity\":\"l28disp_33c41995a0655238b412cca8a50265412e38bc57893cba67e8e7a53745128324\",\"provider_identity\":\"l28disp_30e6e040ec249ca1e218d623eb103eebc67fa241d6f754cc8f713db6a3b05253\",\"provider_public_key\":\"e4442f6eee040c247a36716db64977095eccd13b5acb100928367d22ea804432\",\"amount\":1,\"asset_id\":\"L28/atom-1e6\",\"created_at\":1796230964,\"expires_at\":1796231564,\"nonce\":\"quote-001\",\"quote_id\":\"1e266f9bd5ebbf851d5d947f62b5556a5705fc57b2f16b7f647796a67b9b0ca1\",\"signature\":\"b4b2c5cfb8e4ef144cbbf755d366ee3f10fd0f675cb3a1a876975dec4d60853b1f039dc648c43d39c77809831ed81e0be27614966f036ab1df3e9b915b63f509\"},\"native_signature\":\"6c48d20cda524615695a3b5aff661dc4aa3eddeb450d61b21e23b077b36c6647c768ea525cd123d44196e94c04f05ee9b81037e193d476b30eb0c2897ca2e400\",\"payout\":\"L284255f6d330dff298a5cd1486802bca866efe8e59\"},\"certificate\":{\"previous\":{\"state\":{\"balances\":[1,1],\"channel\":\"6a130f2a47d7eccb7d0f5b9cf3ff2695c8ea938110dc646b1e56ca0bf49f94a7\",\"payment\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"previous\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"version\":0},\"signatures\":[\"0e8ba634e315abea653c4e6cf2b89828e7c09ad3310d63af5e37fec56600dd3520619e055245958905f044670ae44261a02fe2b677f391b1a0c305a678ca3c0c\",\"ece004cd6d882adb1ebaae1dec262e49c42ec609e0d1d828797fac993d66d0e4b5813dc86e1708d30f29f9c21315759ad65b236cb85664cd790b65046b0a8a0c\"]},\"state\":{\"channel\":\"6a130f2a47d7eccb7d0f5b9cf3ff2695c8ea938110dc646b1e56ca0bf49f94a7\",\"version\":1,\"previous\":\"3682bbeed1528efea11c08c026747030ae8bd32b83b69db9cf0b78bc6ccb92dd\",\"payment\":\"779ac7b859735f10ec95fa7bacead040df0667cab72c0532afafba70ab6fea1f\",\"balances\":[0,2]},\"signatures\":[\"56c9569263ffd3272ed39ae9775cd803ccc30fb4a48f297ac801612f974082856b02b8b9d19cff0374ae1372a8b6771136f30b53d2dfac3067dceaaa47f1e306\",\"722ad8ad56a401dad30672261ab1d797904374fc6ffd2443b5116dd3920dee731c48150e8e7f3d01cac09e303beb8edd6575d54b05b24df11425dfb063c13801\"]},\"payment_id\":\"be3160aace510528e63d554c6d71481dca776f851b27f22b5b2904cf91d44768\",\"delivery\":{\"service_result\":{\"profile\":\"l28/v2-payment-economics/1/service\",\"message_type\":\"service_result\",\"request_id\":\"ec324de0d6b3bb1b0c3360a0501e1b2286d2d4c2523e1947f17d131aaab440d9\",\"quote_id\":\"1e266f9bd5ebbf851d5d947f62b5556a5705fc57b2f16b7f647796a67b9b0ca1\",\"payment_tx_id\":\"be3160aace510528e63d554c6d71481dca776f851b27f22b5b2904cf91d44768\",\"service_id\":\"l28.service.text_summary/v0.1\",\"input_digest\":\"60589b7bd8777a52090ea9315eca456c17f14e3551aad56e5a0ef9c10144277f\",\"output\":{\"method\":\"extractive-term-frequency/v0.1\",\"summary\":\"One sample arrived at noon. The laboratory accepted the shipment.\",\"source_sentence_indices\":[0,1],\"input_digest\":\"60589b7bd8777a52090ea9315eca456c17f14e3551aad56e5a0ef9c10144277f\"},\"provider_identity\":\"l28disp_30e6e040ec249ca1e218d623eb103eebc67fa241d6f754cc8f713db6a3b05253\",\"provider_public_key\":\"e4442f6eee040c247a36716db64977095eccd13b5acb100928367d22ea804432\",\"created_at\":1796230964,\"service_result_id\":\"2a10663429bf429fcd487f5ce9b17f661788cb1745c1c40eb4b3d489a5edb635\",\"signature\":\"16645dd5e40960cb94ebbd03f72433e99af13f24c5c960459dfcdcfb53209cb1472f24b89b4c855e1ec19573ea088ad197b0702767dab7342ccb546b7d10d80d\"},\"receipt\":{\"receipt_profile\":\"l28/v2-payment-economics/1/service/receipt\",\"payer_identity\":\"l28disp_33c41995a0655238b412cca8a50265412e38bc57893cba67e8e7a53745128324\",\"provider_identity\":\"l28disp_30e6e040ec249ca1e218d623eb103eebc67fa241d6f754cc8f713db6a3b05253\",\"request_id\":\"ec324de0d6b3bb1b0c3360a0501e1b2286d2d4c2523e1947f17d131aaab440d9\",\"quote_id\":\"1e266f9bd5ebbf851d5d947f62b5556a5705fc57b2f16b7f647796a67b9b0ca1\",\"service_result_id\":\"2a10663429bf429fcd487f5ce9b17f661788cb1745c1c40eb4b3d489a5edb635\",\"payment_tx_id\":\"be3160aace510528e63d554c6d71481dca776f851b27f22b5b2904cf91d44768\",\"amount\":1,\"asset_id\":\"L28/atom-1e6\",\"payment_verified\":true,\"service_executed\":true,\"provider_public_key\":\"e4442f6eee040c247a36716db64977095eccd13b5acb100928367d22ea804432\",\"created_at\":1796230964,\"receipt_id\":\"282c1ee32352fc7c4b638edefacaa9b0b6e18404368aa19ad09c16faab5d33eb\",\"signature\":\"f1b291a0901f701fcccd89ba5d2b1653dcd3cdf60c7ba6642e0f777c92e166702a57dbf1f0110e996da61fe0eafb029c45af90e73afc27fd410d65848796400d\"}},\"delivery_sha256\":\"e043cf208b60b466bfe16a5d2ca4cd843805b4c536fcc09545c5917895d8135e\",\"acknowledgment\":{\"payment_id\":\"be3160aace510528e63d554c6d71481dca776f851b27f22b5b2904cf91d44768\",\"channel\":\"6a130f2a47d7eccb7d0f5b9cf3ff2695c8ea938110dc646b1e56ca0bf49f94a7\",\"version\":1,\"status\":\"jointly_acknowledged\"}}",
+  "run": {
+    "channel_update_fee": 0,
+    "cooperative": {
+      "blocks": 7,
+      "full_replay_agrees": true,
+      "state_sha256": "ef44e47d9816ec1978aba32f3328e18d37697b444e4991c131a77d5be022d7a7",
+      "tip": "1ff1c5412455078e3497f363c6e4d9da8cbf944e5080cfbfdd965181ff2f87df"
+    },
+    "cooperative_fee_atoms": 3,
+    "disputed": {
+      "blocks": 25,
+      "full_replay_agrees": true,
+      "state_sha256": "3b1efad37230d2fad6c2f2f7d6d9119fee7d81525fb1d80215bdda1423c25fa4",
+      "tip": "3a6d9c36cca9e5c282519bf900b0d193b5f1ce7c3057dc723eb1346528409d77"
+    },
+    "final_balances": {
+      "L2833c41995a0655238b412cca8a50265412e38bc57": 55999996,
+      "L284255f6d330dff298a5cd1486802bca866efe8e59": 84000002,
+      "L28d7d0903ab9e10e706c418c31fac95109577cdea6": 2324584000000,
+      "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee": 392000002,
+      "permanently-locked-treasury": 500000000000
+    },
+    "nonce_trials": 106,
+    "one_percent_target_met": false,
+    "pool_operation_bytes": 41734,
+    "purchase_updates": 1,
+    "selected_fee_atoms": 2,
+    "service_atoms": 1,
+    "successor": {
+      "blocks": 10,
+      "full_replay_agrees": true,
+      "state_sha256": "4d356320ef6744000a37346d273dcb54f16ef1013e008faa1a606d80981dacfc",
+      "tip": "285073e58bdccb4d0faa9791c644af06714207e879a39fa2ef2e1f07704e3c16"
+    },
+    "templates": 25,
+    "zero_subsidy_body_vector": true
+  },
+  "template_reservations": [
+    {
+      "parent": "2edf75983d93253252d7155e674c632ffb62ab6d8624a4867e743729107a3418",
+      "trials": 512
+    },
+    {
+      "parent": "056410d1da356f4f11c9ef53387a216f6a6d5c7cb59303bea99ee16083cd94e8",
+      "trials": 512
+    },
+    {
+      "parent": "224cd72d1ca9a2294f1335f1b1f2dc4fd18e75ee0720217feba524f685cb2fe5",
+      "trials": 512
+    },
+    {
+      "parent": "1a616525aeda4fe2d5fe30dc617f1658ab1b9876ffe4397c7799d1aa9b35020e",
+      "trials": 512
+    },
+    {
+      "parent": "19b454307bdbcde7962435bcf33ea3692e596750bcea688050b9f413cad0047e",
+      "trials": 512
+    },
+    {
+      "parent": "2bf6e3c1c311d3efe8c91127afe0fa4ba8974aab55a055aeea37c9a1cc2a2c07",
+      "trials": 512
+    },
+    {
+      "parent": "06725528e3b7b4ac22ab8cb735141bbc98c2488d8be3b1deb85d115c5f8e6316",
+      "trials": 512
+    },
+    {
+      "parent": "1ff1c5412455078e3497f363c6e4d9da8cbf944e5080cfbfdd965181ff2f87df",
+      "trials": 512
+    },
+    {
+      "parent": "0c92b7bbd8a8330ab741d8ecf2850d84593a7251dcf8bd4c9bd0b9802aaee273",
+      "trials": 512
+    },
+    {
+      "parent": "0a75f1eb9fda942c2a3cc6f78e363158aeb6e77c72e69015dff2c4f0fb138690",
+      "trials": 512
+    },
+    {
+      "parent": "2bf6e3c1c311d3efe8c91127afe0fa4ba8974aab55a055aeea37c9a1cc2a2c07",
+      "trials": 512
+    },
+    {
+      "parent": "23ccea4107851ffc4817266ec6bd95da6fde29bbcbefb7c03e7dae9934842230",
+      "trials": 512
+    },
+    {
+      "parent": "331c9b4a1ac1cfade8b9638cfcf93f288434fa15ae242b55d0cb34cb2297c279",
+      "trials": 512
+    },
+    {
+      "parent": "1232f5c433b1ba358fd6a7e079db0f0e380ba603288b1723a39b4c33468c6eeb",
+      "trials": 512
+    },
+    {
+      "parent": "0a5bb483254eaa5b034e03c1f4b7d4ef0b204a23e196246e16b215dfad7c68ef",
+      "trials": 512
+    },
+    {
+      "parent": "027536ec7867e42155d6999ff3a5cb7455b731c45a575211cddd67f0bc8763ed",
+      "trials": 512
+    },
+    {
+      "parent": "0ab9cccb1e74e3e2e3fa7fd2cff47c93d1973a737f5308f9624b93bd6b38cb95",
+      "trials": 512
+    },
+    {
+      "parent": "0ab9cccb1e74e3e2e3fa7fd2cff47c93d1973a737f5308f9624b93bd6b38cb95",
+      "trials": 512
+    },
+    {
+      "parent": "264facad619d2cfc9c53ed6c20bb7bde76eab5b03c03ef9239ad23e253299498",
+      "trials": 512
+    },
+    {
+      "parent": "187bc8e450058b85dc29030509124f2212d7fa9b2e369488a8ee6b2a86a67581",
+      "trials": 512
+    },
+    {
+      "parent": "102b1932c41218ad1e6d46a9e88dd5da4c15ca209e6ab4d733f12c52c1537bf4",
+      "trials": 512
+    },
+    {
+      "parent": "069ed8e88603f79325ae32c3d8be2c1765e697ed271cdd7291467194fd388eb9",
+      "trials": 512
+    },
+    {
+      "parent": "3eef7dc2626da78ee719d8c50867d28036bb9bcaa808162442bcbbe15e415be8",
+      "trials": 512
+    },
+    {
+      "parent": "1da7f29137e10a81448283542e7fe64a491843343512821e7ce524d94ac55c6d",
+      "trials": 512
+    },
+    {
+      "parent": "2f5579a633232ea94662d196c2ad69c872621afa2c3f1f4194d68373559884bc",
+      "trials": 512
+    }
+  ]
+}

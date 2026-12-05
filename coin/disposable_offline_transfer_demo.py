@@ -44,6 +44,7 @@ from coin.tx_validation import (
 
 DEMO_PROFILE = "l28-disposable-offline-transfer/v0.1"
 NETWORK = "DISPOSABLE_OFFLINE"
+PROSPECTIVE_NETWORK = "L28-DISPOSABLE-PROSPECTIVE-V2-EXPERIMENT-01"
 SIGN_DOMAIN = b"L28-DISPOSABLE-OFFLINE-TRANSFER/v0.1\x00"
 TRANSFER_AMOUNT = 28
 ALICE_INITIAL_BALANCE = 100
@@ -112,7 +113,7 @@ def _public_key_hex(private_key: Ed25519PrivateKey) -> str:
     return private_key.public_key().public_bytes_raw().hex()
 
 
-def signable_transfer_bytes(tx: Mapping[str, Any]) -> bytes:
+def signable_transfer_bytes(tx: Mapping[str, Any], *, network: str = NETWORK) -> bytes:
     """Domain-separated preimage. Excludes signature and derived transaction id."""
 
     if not isinstance(tx, Mapping):
@@ -124,7 +125,8 @@ def signable_transfer_bytes(tx: Mapping[str, Any]) -> bytes:
         payload[field] = tx[field]
     if payload["type"] != "transfer":
         raise DemoError("malformed_transfer")
-    if payload["network"] != NETWORK or payload["profile"] != DEMO_PROFILE:
+    if (network not in (NETWORK, PROSPECTIVE_NETWORK)
+            or payload["network"] != network or payload["profile"] != DEMO_PROFILE):
         raise DemoError("malformed_transfer")
     if not all(isinstance(payload[name], str) and payload[name] for name in (
         "sender",
@@ -146,13 +148,13 @@ def signable_transfer_bytes(tx: Mapping[str, Any]) -> bytes:
     return SIGN_DOMAIN + blob
 
 
-def verify_transfer_signature(tx: Mapping[str, Any]) -> bool:
+def verify_transfer_signature(tx: Mapping[str, Any], *, network: str = NETWORK) -> bool:
     """Bind sender to the public key and verify PureEd25519. Fail closed."""
 
     try:
         if not isinstance(tx, dict):
             return False
-        message = signable_transfer_bytes(tx)
+        message = signable_transfer_bytes(tx, network=network)
         signature_hex = tx.get("signature")
         public_hex = tx.get("sender_public_key")
         if not isinstance(signature_hex, str) or not isinstance(public_hex, str):
@@ -174,6 +176,7 @@ def build_signed_transfer(
     amount: int,
     timestamp: int,
     nonce: int,
+    network: str = NETWORK,
 ) -> dict[str, Any]:
     """Sign a new transfer. The private key is not copied into the result."""
 
@@ -185,11 +188,11 @@ def build_signed_transfer(
         "amount": amount,
         "timestamp": timestamp,
         "type": "transfer",
-        "network": NETWORK,
+        "network": network,
         "profile": DEMO_PROFILE,
         "nonce": nonce,
     }
-    signature = private_key.sign(signable_transfer_bytes(body)).hex()
+    signature = private_key.sign(signable_transfer_bytes(body, network=network)).hex()
     signed = dict(body)
     signed["signature"] = signature
     signed["id"] = compute_tx_id(signed)

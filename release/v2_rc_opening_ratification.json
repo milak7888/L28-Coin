@@ -1,0 +1,14 @@
+{
+  "body": {
+    "decision": "ratify",
+    "declaration_id": "a20d4f0250c5899f3686f85cb115f73ac07490ac1be433898e86785f0844dadd",
+    "network": "L28-V2-PROSPECTIVE-OPENING-CANDIDATE-01",
+    "opening_sha256": "1e0b10dfc577bb311b8bf9d5e4b84b802424c6fbfb76a81b3c70922365dc3a4e",
+    "policy": "l28/prospective-v2/opening-state/0.1",
+    "profile": "l28/opening-ratification/0.1",
+    "protocol": "2.0.0",
+    "ratifier_key": "5022361621451d20874298b1101c689fd8b3d74ccc940cfbc56f18d22f646cd6",
+    "scope": "project"
+  },
+  "signature": "16b13104b17a903e5d2b6abd7ceee7fed944048da6a28ea0477a3fd74a0996a978f55f2f6a0aa2d811a707c392b90b20a049bc4d90df23e314c169263ba9840d"
+}

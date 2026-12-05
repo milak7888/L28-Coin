@@ -11,6 +11,7 @@ import hashlib
 import importlib
 import json
 import re
+import subprocess
 import unittest
 from pathlib import Path
 from typing import Any, Dict, List, Set
@@ -122,6 +123,7 @@ HISTORICAL_V01_COMMIT = "7215d585a38155b5a36e7ebe077dcad43e810388"
 HISTORICAL_V01_MANIFEST_PATH = "docs/m2m/release_manifest_v0.1.json"
 
 MANIFEST_EXCLUDE_ONLY = "docs/m2m/release_manifest_v0.3.json"
+FROZEN_V03_COMMIT = "1b3a9d7769ee5d45a4908653771a3d43d1ab11af"
 
 RELEASE_NOTES_V01 = "docs/m2m/release_notes_v0.1.md"
 COMPATIBILITY_POLICY_V01 = "docs/m2m/compatibility_policy_v0.1.md"
@@ -223,11 +225,6 @@ def _collect_expected_artifact_paths() -> List[str]:
             continue
         out.append(rel)
     return sorted(out)
-
-
-def _sha256_file(rel: str) -> tuple[str, int]:
-    data = (ROOT / rel).read_bytes()
-    return hashlib.sha256(data).hexdigest(), len(data)
 
 
 def _compute_manifest_id(body: Dict[str, Any]) -> str:
@@ -482,11 +479,24 @@ class ReleaseV03ArtifactInventoryTests(unittest.TestCase):
         self.assertEqual(len(manifest["artifacts"]), len(_collect_expected_artifact_paths()))
 
     def test_every_digest_and_size_recomputes(self) -> None:
+        # These paths evolved after v0.3. Their inventory entries still describe
+        # the frozen release. All other entries must also match this checkout.
+        evolved = {".github/workflows/ci.yml", "coin/tx_validation.py",
+                   "requirements-m2m.txt", RELEASE_TEST_V03}
+        frozen_manifest = subprocess.check_output(
+            ["git", "show", f"{FROZEN_V03_COMMIT}:{MANIFEST_EXCLUDE_ONLY}"], cwd=ROOT
+        )
+        self.assertEqual(MANIFEST_PATH.read_bytes(), frozen_manifest)
         for entry in _load_manifest()["artifacts"]:
-            digest, size = _sha256_file(entry["path"])
-            self.assertEqual(entry["sha256"], digest, entry["path"])
-            self.assertEqual(entry["size_bytes"], size, entry["path"])
-            self.assertRegex(entry["sha256"], r"^[0-9a-f]{64}$")
+            path = entry["path"]
+            with self.subTest(path=path):
+                data = subprocess.check_output(
+                    ["git", "show", f"{FROZEN_V03_COMMIT}:{path}"], cwd=ROOT
+                )
+                self.assertEqual(entry["sha256"], hashlib.sha256(data).hexdigest())
+                self.assertEqual(entry["size_bytes"], len(data))
+                if path not in evolved:
+                    self.assertEqual((ROOT / path).read_bytes(), data)
 
     def test_no_traversal_absolute_paths_symlinks_or_directories(self) -> None:
         for entry in _load_manifest()["artifacts"]:

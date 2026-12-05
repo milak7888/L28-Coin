@@ -1,0 +1,423 @@
+{
+  "slice": "L28_INTEGRATED_POLICY_AND_PUBLIC_PEER_CANDIDATE",
+  "base": "aa06d174e637bf81c8cbd716d477cee4c1ed4f4b",
+  "project_state": "FINALIZE",
+  "decision": "COMPLETE_PENDING_OPERATOR",
+  "production_adoption": "ON HOLD",
+  "physical_acceptance": "BLOCKED_EXTERNAL_DEPENDENCY",
+  "physical_trial": "unauthorized_unconsumed",
+  "descriptor": {
+    "command": "python -m coin.v2_bootstrap_consensus profile production-proposal",
+    "two_fresh_cli_outputs_identical": true,
+    "production_adopted": false,
+    "sha256": "91fbf5b67dc4056d093b06d0e287bbff3a772ee4117a710af4b878ee0b8dd6a1"
+  },
+  "tests": {
+    "focused_passed": 16,
+    "affected_passed_by_profile": {
+      "atoms": 53,
+      "offline": 22,
+      "channel": 25
+    },
+    "actual_byte_stream_survivor_case_passed": 1,
+    "unrun": [
+      "Tests generating signing identities or signatures, searching nonces or using live sockets.",
+      "Physical custody and miner trial, public transport and public adversarial operation.",
+      "Successful signed production-context payment, six-deep funding/delivery/payout and signed 288-height dispute transitions."
+    ]
+  },
+  "survivor_synchronization": {
+    "fixture": "reports/payment_economics_execution.json",
+    "fixture_sha256": "35373c3f4b97dc81801ea2aa0de8bb9ca3f73877a5a8dc3fffd801a6542a8e4b",
+    "profile": "L28-V2-DISPOSABLE-ATOMS-01",
+    "block_count_each": 25,
+    "audited_stores": 2,
+    "selected_tip": "3a6d9c36cca9e5c282519bf900b0d193b5f1ce7c3057dc723eb1346528409d77",
+    "state_sha256": "3b1efad37230d2fad6c2f2f7d6d9119fee7d81525fb1d80215bdda1423c25fa4",
+    "method": "Independent temporary stores. One peer learned the survivor from an introducer, lost the introducer, fetched retained blocks using real inventory/get framing over memory streams, then both reopened and ran full audit. Standard asyncio used OS pipes for loop wakeups. A Python audit hook rejected socket operations."
+  },
+  "canonical_validator_diagnostic": {
+    "file": "coin/tx_validation.py",
+    "entry": "validate_transaction",
+    "retained_first_coinbase_actual_atom_policy": "ok",
+    "review_network_predicate_atom_policy": "wrong_atom_profile",
+    "review_network_predicate_whole_unit_policy": "coinbase_bad_reward",
+    "method": "Changed only the network and recomputed the unsigned coinbase ID for a direct predicate probe. No block creation, history claim or ledger submission for this probe.",
+    "status": "retained pre-amendment diagnostic"
+  },
+  "review": {
+    "scope": "Single project review of unstaged implementation, positive and rejected paths, caps and control boundaries.",
+    "policy_checks": "All three maximum-permissiveness depth floors reject configuring five and permit six or a stricter value. Descriptor period and signed-term validation wired. Genuine integrated-profile settlement boundaries unproven.",
+    "other_limitations": [
+      "Distinct integrated signing domains are declared. Full verifier, wallet and commerce wiring and positive integrated history remain incomplete.",
+      "Bounded offline discovery is verified. Public reachability, eclipse resistance, public-load service availability and physical independence are unverified."
+    ],
+    "design_alignment": "Existing PoW, channels, custody and monetary invariants retained. Full candidate acceptance withheld.",
+    "previous_blocking_finding": "Exact allowlist excludes canonical validator. No safe integration of review-network atoms through this baseline validator.",
+    "current_blocker": "No open blocker for scoped quarantine acceptance. Exact-production-domain and physical acceptance remain unverified."
+  },
+  "execution": {
+    "new_signatures": 15,
+    "nonce_searches": 322,
+    "new_payments": 2,
+    "sockets": 0,
+    "dns_lookups": 0,
+    "installations": 0,
+    "deployments": 0,
+    "nonce_trials": 1471,
+    "payment_breakdown": "One direct one-atom purchase and one one-atom channel update."
+  },
+  "validator_scope_extension": {
+    "paths_added": [
+      "coin/tx_validation.py"
+    ],
+    "outcome": "CANONICAL_PREDICATE_VERIFIED; CANDIDATE_BLOCKED",
+    "trusted_inputs": "The offline caller hashes the local descriptor against a compiled-in pin, supplies the validated parent, block time, selected balance and replay indexes. The sender/nonce index must explicitly report unspent. A transaction cannot select an atom policy. Ordinary callers keep their existing defaults.",
+    "positive_evidence": "Canonical predicate accepted the unsigned opening subsidy computed from the genuinely ratified allocation: 28,000,000 atoms at height 100878. No claim of mined inclusion. Halving was a predicate check only.",
+    "negative_evidence": "Rejected descriptor, network, age/parent context, unit/amount/schema errors and absent replay context. An archived signed disposable transfer failed after relabeling even with a permissive caller signature callback. A distinct valid review-domain double spend remains unverified.",
+    "final_source_tests": {
+      "focused_canonical_predicates": 17,
+      "atoms_affected": 42,
+      "offline_affected": 37,
+      "resources": "Python 3.11 local dependencies; Python audit hook denied sockets. Used retained artifact verification and temporary stores.",
+      "commands": [
+        "L28_V2_PROFILE=atoms pytest -q tests/test_v2_production_candidate.py -k canonical_review",
+        "L28_V2_PROFILE=atoms pytest -q tests/test_v2_payment_economics.py tests/test_v2_production_candidate.py::test_governance_gate_precedes_store_init tests/test_v2_production_candidate.py::test_integrated_descriptor_cli_is_canonical tests/test_v2_peer_network.py::test_offline_surviving_peer_replay",
+        "L28_V2_PROFILE=offline pytest -q tests/test_v2_direct_payment_expiry.py tests/test_protocol_conformance.py::TestStrictIntegers tests/test_protocol_conformance.py::TestEmissionSchedule tests/test_protocol_conformance.py::TestTransactionIdentity"
+      ]
+    },
+    "scope_review": "Checked authority comes from process policy, exact descriptor hash, ratification at the inspection entry point, existing Ed25519 verifier, branch nonce index, canonical subsidy then scale, selected state lookups and the closed production selector. Existing fee validation and balance/issuance conservation were exercised on disposable retained history only."
+  },
+  "superseded_exact_domain_envelope": {
+    "decision": "PROPOSED_ONLY. One quarantined exact-domain offline run after zero-operation runtime wiring and signer/PoW budget preflight. This is separate from adoption and the physical trial.",
+    "required_wiring": [
+      "coin/v2_bootstrap_consensus.py and coin/v2_branch_index.py: supply the pinned descriptor, verified opening, actual selected parent, scale, fee beneficiary, clock rules, work parameters and live branch nonce index on every validation and replay. Keep production startup locked; no environment alias or monkeypatch of a disposable profile. Use the production target at both retarget boundaries, retain future-time checks, persist/distribute full branch bodies and fail closed on an unsupported or mixed descriptor before store creation.",
+      "coin/v2_payment_channel.py, coin/v2_commerce_wallet.py and coin/v2_native_commerce.py: resolve transfer, fee, channel, catalog and offer domains from the checked descriptor; preserve atom tender and nested service verification. Pass the six-deep floors and the 288-block period to the real wallet, observer and commerce paths. Reuse the accepted signer, witness, receipt and independent header verifier. Exercise peer frames offline.",
+      "Record per-role signature ceilings and reserve each disjoint nonce range durably before use. Require fixture-only OS roles, agreed local compute/storage budget and exact branch manifests before enabling any signer or search. Stop on uncertainty, resource exhaustion or any extra operation."
+    ],
+    "signature_limits": {
+      "payer_A_request_and_expiry_transfer": 2,
+      "provider_service_S_catalog_quote_native_offer_result_receipt": 5,
+      "two_wallet_funding_pair_and_version_1_update_pair": 4,
+      "detached_one_atom_challenge_fee_bid_by_B": 1,
+      "isolated_X_valid_transfer_and_two_conflict_vectors": 3,
+      "total": 15
+    },
+    "value_limits": "Valueless only. One one-atom direct service purchase, one separately referenced one-atom channel update, one funding of 1+1 atoms, one unilateral payout 0/2, one selected one-atom fee. X spends its sole 28-L28 subsidy once; rejected/replayed alternative spends cannot move balances. No historical keys, no cooperative close and no action on existing stores.",
+    "relative_heights": [
+      "Use fresh stores at the authenticated opening. Relative heights 1 and 2 pay the ordinary scheduled subsidies to A and B. Include direct purchase and channel funding at 3. Sign the request/offer under an isolated controlled service clock with timely transfer inclusion; no operating-system clock change. At 7 require depth-five rejection; at 8 require depth-six acceptance. Deliver one verified result/receipt; retain the original bytes.",
+      "Original height 4 pays the only subsidy to X. Prevalidate each full-balance conflict against parent 4. At 5 include X's first transfer. Test an exact replay, a different ID with the same nonce, and a different ID and nonce spending the exhausted balance; reject each before mutation. Never reuse the compliant commerce signer for the deliberate conflict vectors.",
+      "Fork from 2 with seven genuine alternative headers 3..9 that omit both operations. Check equal-work uncertainty and displacement, then extend the original history through 10 to reselect it. Reuse the same receipt. Fund/update signatures are reused for registration/challenge; no new payment on reorg.",
+      "Register version 0 at H=11. Orphan one first challenge at 295 using a sibling at 295 and its child 296. Observe required reinclusion, then include the identical version 1 challenge and fee at H+287=298. Reject early finalization against a genuine parent. Finalize at H+288=299. Check payout depth five at 303 and six at 304.",
+      "A competing branch from 297 with eight headers 298..305 omits the challenge and payout. Test the still-newer challenge at the exclusive deadline against the genuine alternative parent at 298. Verify orphaned fee reversal and loss of payout eligibility. Restore the original chain through 306, recover fee and payout exactly once, and restart/replay both independently initialized stores. Verify all headers with both verifiers, selected receipts, supply, spendable balances, treasury and zero escrow."
+    ],
+    "pow_limits": {
+      "selected_templates": 306,
+      "alternative_templates": [
+        7,
+        1,
+        8
+      ],
+      "total_templates": 322,
+      "nonce_trials_per_range": 16777216,
+      "max_disjoint_ranges_per_template": 4096,
+      "max_trials_per_template": 68719476736,
+      "max_nonce_trials_total": 22127671508992,
+      "expected_trials_at_initial_target": 1382979469312,
+      "target": "2^224-1",
+      "timing": "One fixed timestamp EPOCH + 600 * relative height per template, distinct sibling commitments, elapsed timestamp checks preserved. Includes real retarget computations after heights 144 and 288. No reduced difficulty, skipped heights, replacement templates or fabricated proofs.",
+      "probability": "At the fixed target each SHA-256 trial succeeds with probability 2^-32 under the random-hash assumption. The expected count is a planning estimate, not measured throughput or a completion guarantee."
+    },
+    "runtime": "Four fresh identities A, B, service S and isolated negative-vector X. Use isolated non-root service and spending roles with separate private wallet/witness directories, two local validator processes and SQLite stores, authenticated opening artifact, CPython 3.11 and existing cryptography, private POSIX pipes and disk only. Route provider operations to the existing Provider.run interface. Exercise discovery/surviving-peer synchronization using the bounded framing and the same signed history. Report byte-stream scope. Provision existing offline hash capacity, protected temporary storage for work reservations and evidence, a time/energy ceiling agreed by the operator, and check available disk before any signature. No sockets, DNS, installs, external compute, publication, production keys or deployment. Start the provider once; recover the published job through its existing /recover operation so a provider restart cannot create an extra catalog signature. Preserve wallet custody, independent intent witnesses, fee policies/reserves and per-role filesystem isolation. Use one-atom service pricing. Both readback processes must independently replay every supplied branch from the authenticated opening. No changes to the system clock.",
+    "exact_domain_release_condition": "Signatures and proofs on this exact review descriptor could verify on a later launch that reuses it. Recommended operator decision: reserve this descriptor for review, quarantine the proofs, and require a distinct governed launch anchor before publication or real-value activation. A changed launch domain would need its own acceptance. No governance decision or execution is implied here.",
+    "physical_trial": "Separate, unauthorized and unconsumed.",
+    "execution_caps": {
+      "runs": 1,
+      "wall_clock_days_max": 30,
+      "external_spending": 0,
+      "sockets": 0,
+      "dns": 0,
+      "installations": 0,
+      "deployments": 0,
+      "replacement_runs": 0
+    },
+    "outcome": "REJECTED_BY_OPERATOR; never executable"
+  },
+  "quarantine_preflight": {
+    "status": "PREPARATION_VERIFIED_ONLY",
+    "selector": "policy-review",
+    "network": "L28-V2-INTEGRATED-POLICY-REVIEW-01",
+    "anchor": "7608199c54d998aa3fed5d11dcd43796874e9881aabbfd4aee164754df1a94dd",
+    "production_descriptor_sha256": "91fbf5b67dc4056d093b06d0e287bbff3a772ee4117a710af4b878ee0b8dd6a1",
+    "policy": "Existing cumulative-work validator, atom and fee accounting, confirmed funding/delivery/payout floors of six and 288-block exclusive challenge deadline. The ratified historical opening is the same; the network, descriptor commitment, nested service profile and signing domains are separate. Production startup is locked.",
+    "tests": {
+      "focused_passed": 3,
+      "affected_atoms_passed": 42,
+      "affected_offline_passed": 29
+    },
+    "observations": [
+      "Fresh offline CLI processes initialized and audited an empty review store. A disposable atom process rejected that store and a production startup attempt failed before creating a store. The review peer CLI rejected its network command before opening a socket.",
+      "Independent arithmetic on all planned prefixes and both fork selectors established the four branch lengths, ties and winning tips. These plan symbols carry no block proofs.",
+      "Production predicate vectors checked initial and limiting targets, retarget cadence, clamp, integer rounding and saturation, inclusive target comparison, strict parent time, live +120/+121 boundary, ties and shorter-higher-work selection. No production history or performance was measured."
+    ],
+    "not_verified": [
+      "Review-domain signed purchase, custody-backed update, actual challenge removal/reinclusion, conflict spends, proof-bearing synchronization and independent full replay of the planned history.",
+      "Positive exact-production-domain payment, six-deep funding/delivery/payout and 288-block dispute transitions on selected history remain mandatory outstanding criteria. A quarantine run cannot discharge them without an explicit separate governance decision.",
+      "Production mining capacity, public peer security and physical founder-independent operation remain unverified."
+    ]
+  },
+  "next_authorization": {
+    "id": "L28_QUARANTINED_POLICY_VERIFICATION_ONCE",
+    "status": "CONSUMED",
+    "network": "L28-V2-INTEGRATED-POLICY-REVIEW-01",
+    "descriptor_sha256": "7608199c54d998aa3fed5d11dcd43796874e9881aabbfd4aee164754df1a94dd",
+    "execution": {
+      "runs": 1,
+      "identities": 4,
+      "signature_limits_by_purpose": {
+        "payer_A_request_and_expiry_transfer": 2,
+        "provider_service_S_catalog_quote_native_offer_result_receipt": 5,
+        "two_wallet_funding_pair_and_version_1_update_pair": 4,
+        "detached_one_atom_challenge_fee_bid_by_B": 1,
+        "isolated_X_valid_transfer_and_two_conflict_vectors": 3,
+        "total": 15
+      },
+      "signature_limits_by_identity": {
+        "A": 4,
+        "B": 3,
+        "S": 5,
+        "X": 3
+      },
+      "templates": {
+        "selected": 306,
+        "early_alternative": 7,
+        "orphaned_first_challenge": 1,
+        "late_alternative": 8,
+        "total": 322
+      },
+      "max_nonce_trials_per_template": 1024,
+      "max_nonce_trials": 329728,
+      "nonce_ranges_per_template": 1,
+      "expected_trials_under_random_hash_model": 1320,
+      "additional_runs": 0,
+      "sockets": 0,
+      "dns": 0,
+      "installs": 0,
+      "external_spending": 0
+    },
+    "wire_and_value_limits": "One direct 1-atom service purchase, one 1-atom channel update, deposits 1+1, one 0/2 unilateral payout, one selected 1-atom challenge fee from B to a different template miner. At relative height 4 pay X its only 28-L28 subsidy. Three conflict-vector signatures authorize three full-balance alternatives on the same funded parent. Exactly one may enter selected history. Exact replay and the two distinct alternatives are negative checks, with no extra proof templates.",
+    "branch_schedule": [
+      "Use fresh stores at the authenticated opening. Relative heights 1 and 2 pay the ordinary scheduled subsidies to A and B. Include direct purchase and channel funding at 3. Sign the request/offer under an isolated controlled service clock with timely transfer inclusion; no operating-system clock change. At 7 require depth-five rejection; at 8 require depth-six acceptance. Deliver one verified result/receipt; retain the original bytes.",
+      "Original height 4 pays the only subsidy to X. Prevalidate each full-balance conflict against parent 4. At 5 include X's first transfer. Test an exact replay, a different ID with the same nonce, and a different ID and nonce spending the exhausted balance; reject each before mutation. Never reuse the compliant commerce signer for the deliberate conflict vectors.",
+      "Fork from 2 with seven genuine alternative headers 3..9 that omit both operations. Check equal-work uncertainty and displacement, then extend the original history through 10 to reselect it. Reuse the same receipt. Fund/update signatures are reused for registration/challenge; no new payment on reorg.",
+      "Register version 0 at H=11. Orphan one first challenge at 295 using a sibling at 295 and its child 296. Observe required reinclusion, then include the identical version 1 challenge and fee at H+287=298. Reject early finalization against a genuine parent. Finalize at H+288=299. Check payout depth five at 303 and six at 304.",
+      "A competing branch from 297 with eight headers 298..305 omits the challenge and payout. Test the still-newer challenge at the exclusive deadline against the genuine alternative parent at 298. Verify orphaned fee reversal and loss of payout eligibility. Restore the original chain through 306, recover fee and payout exactly once, and restart/replay both independently initialized stores. Verify all headers with both verifiers, selected receipts, supply, spendable balances, treasury and zero escrow."
+    ],
+    "timestamp_and_work": "Relative height h starts at EPOCH+1000. Add 2 s per height except steps 18..24 (+1 s) and 26..32 (+5 s). All sibling timestamps match their relative heights. Assign distinct coinbases or operation sets to sibling templates. Window 8, interval 2, hard/easy target bounds 2^250-1 and 2^254-1. Scheduled targets halve at 25, restore the maximum at 33 and otherwise stay at the maximum. Exactly 8 templates at floor(max/2), 314 at max. Quote creation at T3-599, request at or before that time, payment signing after parent 2 and inclusion at T3, expiry at T3+1. Use a local fixture service clock; keep live header bounds. Never change the system clock.",
+    "schedule_limits": "Both header verifiers check each real header and two stores replay all forks. No additional mined template for a rejection: validate candidate operations against the relevant genuine selected parent. At height 298 on the late branch, validate the candidate child challenge for height 299 before finalization. Include and remove the original 295 challenge and bid, then include the same signed pair at 298; check fee balances/beneficiary, treasury, escrow and issuance across both reorganizations.",
+    "runtime": "An existing isolated POSIX/CPython 3.11 environment with installed cryptography and SQLite. Separate non-root spending/service roles, two spending wallets, separate pinned live witnesses and device/recovery credentials, one service key and isolated conflict-vector key X. Use two independently owned validator stores A/B and one fresh service-UID-owned validation mirror for Provider.run, since wallet.snapshot requires store ownership. Synchronize using public proof-bearing bytes through files or pipes only. Keep the provider alive once to reuse its signed catalog. No additional service startup/signatures during recovery. Reuse the two independent header implementations, the observer and the actual service result/receipt verifiers. One bounded driver must enforce signer ceilings at the actual signing calls, reserve before signing/search and stop on uncertainty. Only one primary store/worker may mine. Retain public proofs, signatures, receipts, branch IDs, ledger commitments and actual counts; never collect private credentials. Use A as the challenge fee recipient and B as bidder. Keep X out of every other coinbase or incoming transfer. Compare net fee credits independently of block subsidies. Start from fresh store-owned custody records under three non-root UIDs and keep X isolated from compliant spending signers. Record actual tested nonce counts separately from the reserved maxima.",
+    "stop": "Stop at first failed prerequisite, validation mismatch, inconsistent readback, uncertain result, budget exhaustion or cap. No resubmission, replacement template/run, easier target, synthetic blocks or bonus signatures. Startup/adoption/publication and the independent physical trial have no authority.",
+    "expected_selected_end": {
+      "relative_height": 306,
+      "absolute_height": 101183,
+      "historical_allocation_atoms": 2824584000000,
+      "selected_subsidy_atoms": 8568000000,
+      "total_issued_atoms": 2833152000000,
+      "treasury_atoms": 500000000000,
+      "residual_escrow_atoms": 0,
+      "fee_created_issuance_atoms": 0
+    }
+  },
+  "quarantine_execution_preflight": {
+    "decision": "BLOCKED_BEFORE_EXECUTION",
+    "branch": "codex/integrated-policy-and-public-peer-candidate",
+    "head": "aa06d174e637bf81c8cbd716d477cee4c1ed4f4b",
+    "origin": "https://github.com/milak7888/L28-Coin.git",
+    "expected_pending_paths_verified": 13,
+    "index_empty": true,
+    "authorized_network": "L28-V2-INTEGRATED-POLICY-REVIEW-01",
+    "verified_runtime_anchor": "7608199c54d998aa3fed5d11dcd43796874e9881aabbfd4aee164754df1a94dd",
+    "blocked_prerequisite": "An offline runtime available to the runner must provide distinct non-root OS identities for payer, payee and provider, with their own validator stores and the real provider traversal check.",
+    "observed": [
+      "Darwin arm64 runner UID 501. Noninteractive UID-switch diagnostic returned: sudo: a password is required.",
+      "The configured Docker Unix endpoint target was absent. The local Podman inventory reported podman-machine-default stopped. Its stored configuration includes gvproxy and an SSH port. No container service or VM was started."
+    ],
+    "consumption": {
+      "runs_started": 0,
+      "signatures": 0,
+      "mining_templates": 0,
+      "nonce_trials": 0,
+      "payments": 0,
+      "stores_initialized": 0,
+      "installs": 0,
+      "external_spending": 0
+    },
+    "acceptance": "NOT_RUN",
+    "final_affected_validation": "NOT_RUN",
+    "final_execution_security_review": "NOT_RUN",
+    "physical_trial": "unauthorized_unconsumed"
+  },
+  "bounded_runner_correction": {
+    "runner": "tools/verify_payment_economics.py",
+    "runner_sha256": "b377abdb6d410d022b576ab433a0e6fc498cc1c0a7ff77a2dc3d9a147f0ceb23",
+    "preflight": "PASS_UNSIGNED_ON_DARWIN",
+    "focused_checks_passed": 6,
+    "affected_atom_regressions_passed": 39,
+    "source_runtime_bundle_sha256": "fdd9418b6ad8d3904c74b22b55b21644d236c461d9bbaaa7136da12343b5b665",
+    "launcher_sha256": "647469ef70a52356a5b4347c414469540ef38e28af571f97d7a82c4663a23875",
+    "runtime": "podman-machine-default stopped. The operator launcher verifies source and bundle pins, starts the VM if needed and runs the locally cached image with networking disabled. Dependencies are supplied as read-only pinned runtime bytes. No dependency installer or registry pull.",
+    "trial_status": "SCOPED_QUARANTINE_EXECUTION_PASS",
+    "trial_consumption": {
+      "runs": 1,
+      "signatures": 15,
+      "templates": 322,
+      "nonce_trials": 1471
+    },
+    "actual_product_verification": "PASS_IN_QUARANTINE",
+    "final_security_acceptance": "PASS_WITHIN_SCOPE",
+    "evidence_directory_on_launch": "~/l28-quarantine-policy-review-01-evidence/review-01"
+  },
+  "scoped_final_acceptance": {
+    "decision": "COMPLETE_PENDING_OPERATOR",
+    "result": {
+      "acceptance": "SCOPED_QUARANTINE_EXECUTION_PASS",
+      "actual_trials": 1471,
+      "anchor": "7608199c54d998aa3fed5d11dcd43796874e9881aabbfd4aee164754df1a94dd",
+      "audit": {
+        "payee": {
+          "blocks": 322,
+          "full_replay_agrees": true,
+          "state_sha256": "0f12050760ed29d77424be47113c3b0faf757200255a27eeb723ade961b5b323",
+          "tip": "1343c3145869f3a05b76d87b65caf9477cb2593435673de6dcb09f32f30e8168"
+        },
+        "payer": {
+          "blocks": 322,
+          "full_replay_agrees": true,
+          "state_sha256": "0f12050760ed29d77424be47113c3b0faf757200255a27eeb723ade961b5b323",
+          "tip": "1343c3145869f3a05b76d87b65caf9477cb2593435673de6dcb09f32f30e8168"
+        }
+      },
+      "balances": {
+        "L28681c840db6b930e15fa585ed0f313d4cc5f4512f": 111999999,
+        "L2872442e6de56462fbbb68f7f66ab923371fdfd520": 28000001,
+        "L28d7d0903ab9e10e706c418c31fac95109577cdea6": 2324584000000,
+        "L28d8ff9c016c0b21d4f31d2b83071e226d1de87285": 0,
+        "L28eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee": 8428000000,
+        "permanently-locked-treasury": 500000000000
+      },
+      "channel": {
+        "deadline": 101176,
+        "locked": 0,
+        "state": {
+          "balances": [
+            0,
+            2
+          ],
+          "channel": "85ac722f33dfa672f8e5ea49c511ec269001ca13d80c4ff9887a418f1aadbec2",
+          "payment": "d868a684214f86a7b7e53cecd012729f79f9cd9e49eb8eaecf2b6962f5da381e",
+          "previous": "97b1607f7239b7bdaff41bebfbaccc203ba692ca71acb199ad1e5693aec849e6",
+          "version": 1
+        },
+        "status": "closed"
+      },
+      "issued": 2833152000000,
+      "jobs": {
+        "computed": [
+          "4dcfb7a0a06c7802bf8224017241f5671564c0aadbb44a6484153fc3ea92fec1"
+        ],
+        "delivery": [
+          "4dcfb7a0a06c7802bf8224017241f5671564c0aadbb44a6484153fc3ea92fec1"
+        ],
+        "working": [
+          "4dcfb7a0a06c7802bf8224017241f5671564c0aadbb44a6484153fc3ea92fec1"
+        ]
+      },
+      "network": "L28-V2-INTEGRATED-POLICY-REVIEW-01",
+      "reserved_trials": 329728,
+      "selected_height": 101183,
+      "selected_operations": [
+        "4dcfb7a0a06c7802bf8224017241f5671564c0aadbb44a6484153fc3ea92fec1",
+        "6747ef76db4408a9961a01cc4dd741addd21e2462a3699cfedf2e61127359d49",
+        "d422f602a07f6dba6b9ac37b13e66278a8c1775586019e6e76c290c336f86232",
+        "7934fb3ae8ef50b2969957f1aca638771e14549f53f9002a6227498194453c50",
+        "30be4636f7e966307169be0fd06c456fd74af1caa0adfcf347b053e88d73a098",
+        "4d3c142a98c6efa4ed4eadab1c5b474446a44555523044eb2ef0f5a1c7e2882b"
+      ],
+      "signatures": {
+        "conflict": 3,
+        "payee": 3,
+        "payer": 4,
+        "service": 5
+      },
+      "templates": 322
+    },
+    "artifacts": {
+      "directory": "~/l28-quarantine-policy-review-01-evidence/review-01",
+      "files": 1039,
+      "sha256_manifest_format": "For each filename sorted lexicographically, concatenate lowercase SHA-256 of original file bytes, two spaces, filename, and LF. Hash the resulting UTF-8 bytes.",
+      "sha256_manifest": "c5242573f0b61d150088da0cd3f5da4277f0d127c6e94de6aa0cea5d72d454d6",
+      "result_file_sha256": "104c9b1f99201564c6bac7a5dc2774e9a5848c1eb5357020346f7f6675c5ccb2",
+      "delivery_wire_sha256": "43f8982f0db465bd0e95c832f10ed64728db739436714de548e939082e890b9a"
+    },
+    "verification": {
+      "source": "The source files matched the reviewed launcher manifest. The original launcher and runtime archive matched their recorded SHA-256 digests.",
+      "history": "Both header validators verified all 322 retained proofs. Independent accounting from the signed opening reproduced every header state, fee debit and credit, accumulated work, tie and selected tip. All 322 sets of admission commitments agreed across both validators and the service mirror.",
+      "isolation": "Observation 1 confirms the service UID passed the spending-wallet traversal denial. Separate non-root roles, per-role signature-domain reservations and the single miner are enforced in the reviewed runner.",
+      "confirmation": "Funding and payment were included at 100880. Observations 8–11 record depth-five rejection and depth-six acceptance. Observations 23–26 show both witnesses rejected payout at depth five and qualified it at six.",
+      "dispute": "Register at 100888. Challenge removed on the competing history, original certificate and fee reincluded at 101175 (H+287). Early finalization rejected. At 101176 (H+288) challenge rejected and finalization qualified. Observations 16–32 and the corresponding proof-bearing branches establish both boundaries and payout displacement.",
+      "double_spend": "Observations 2–7 bind the same three signed full-balance alternatives to funded parent 4. Only the first entered selected history. Its replay and the second ID with the reused nonce rejected. The third ID used a distinct nonce and the exhausted balance rejected.",
+      "fee_and_supply": "Selected challenge fee across first charge, displacement, reinclusion, second displacement and restoration was 1/0/1/0/1 atoms. Funding and payout conserved escrow. The final historical allocation plus 306 subsidies of 28 L28 equals 2,833,152,000,000 atoms. Treasury retained 500,000,000,000 atoms. Fee-created issuance was zero.",
+      "commerce": "Verified the original offer, payment ID, signed result and receipt. Collections at observations 11, 15 and 33 returned byte-identical delivery. Equal work and displacement withheld recovery. One computed job and one published delivery were recorded.",
+      "domains": "All 15 Ed25519 signatures verified against their reserved payloads, identities and ordered domains. The retained transfer failed production-domain signature verification. The original run rejected the genuine review header in the production context.",
+      "restart": "The retained payer and payee audit records each cover 322 blocks with full_replay_agrees=true. Independent reconstruction of the selected state matched both restart commitments."
+    },
+    "validation": {
+      "total_passed": 124,
+      "command_prefix": "L28_V2_PROFILE=<profile> ./verify -m pytest -q -p no:cacheprovider",
+      "selections": [
+        [
+          "atoms",
+          "tests/test_v2_payment_economics.py tests/test_v2_peer_network.py::test_offline_surviving_peer_replay tests/test_v2_production_candidate.py::test_governance_gate_precedes_store_init tests/test_v2_production_candidate.py::test_integrated_descriptor_cli_is_canonical"
+        ],
+        [
+          "policy-review",
+          "tests/test_v2_production_candidate.py -k 'quarantine or production_arithmetic_boundaries'"
+        ],
+        [
+          "offline",
+          "tests/test_v2_production_candidate.py -k canonical_review"
+        ],
+        [
+          "offline",
+          "tests/test_v2_direct_payment_expiry.py tests/test_v2_confirmation_policy.py tests/test_v2_peer_network.py -k 'not frame_rejects and not offline_surviving_peer_replay'"
+        ],
+        [
+          "channel",
+          "tests/test_v2_payment_channel.py -k 'complete_wallet_restore or journaled_reservation or missing_binding or new_reservation or restored_wallet or review_dispute'"
+        ]
+      ],
+      "counts": [
+        42,
+        6,
+        17,
+        48,
+        11
+      ],
+      "excluded": "Cases requiring signature generation, mining, live sockets or a replacement execution. The offline synchronization regression uses retained public history."
+    },
+    "security_review": {
+      "method": "Local AI-assisted source and evidence review. The security-diff-scan workbench rejected the linked worktree during initialization; the reviewer inspected the Git diff directly.",
+      "coverage": "Canonical profile and replay context, descriptor pins, confirmation and exclusive dispute boundaries, peer frame/endpoint/referral/pull limits and local control plane, custody separation, role-specific signing domains, durable reservations, nonce ceilings and source-to-artifact match.",
+      "blocking_findings_in_scoped_candidate": 0,
+      "independently_audited": false
+    },
+    "design_alignment": "PASS",
+    "architectural_departure": "NONE",
+    "user_value": "Verifies when an agent may deliver paid work and recognize a channel payout across a history change.",
+    "remaining_limits": [
+      "Exact-production-domain positive history and mining performance unverified. Production startup locked and adoption on hold.",
+      "Physical acceptance blocked on independent operators. Private physical trial unauthorized and unconsumed.",
+      "No live public-peer security, custody or challenge-inclusion assurance."
+    ]
+  }
+}

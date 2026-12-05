@@ -30,8 +30,9 @@ import sys
 import threading
 import time
 import urllib.parse
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from contextlib import contextmanager
+from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
 from pathlib import Path, PureWindowsPath
 from typing import Any
@@ -41,6 +42,7 @@ from cryptography.hazmat.primitives.serialization import load_pem_private_key
 
 from coin.disposable_offline_transfer_demo import (
     DEMO_TIMESTAMP,
+    DemoError as TransferDemoError,
     TRANSFER_AMOUNT,
     _public_key_hex,
     build_signed_transfer,
@@ -71,7 +73,9 @@ from coin.two_agent_service_transaction_demo import (
     ASSET_ID,
     MAX_INPUT_CHARS,
     PRICE_L28,
+    QUOTE_BODY_FIELDS,
     QUOTE_SIGN_DOMAIN,
+    REQUEST_BODY_FIELDS,
     _digest,
     SERVICE_ID,
     SERVICE_IDS,
@@ -83,10 +87,14 @@ from coin.two_agent_service_transaction_demo import (
     _verify_domain,
     build_payment_authorization,
     build_service_quote,
+    quote_time_seconds,
     build_service_receipt,
     build_service_request,
     build_service_result,
+    validate_expected_quote_id,
+    validate_max_price_l28,
     verify_payment_intent_binding,
+    verify_purchase_quote,
     verify_service_quote,
     verify_service_receipt,
     verify_service_request,
@@ -104,6 +112,7 @@ TRANSPORT_VERSION = 1
 NETWORK_ID = "L28-DISPOSABLE-PUBLIC001"
 DATA_DIR_TAG = "l28-disposable-testnet:public001"
 ENDPOINT_BLOCKER = "PUBLIC_TESTNET_ENDPOINT_UNAVAILABLE"
+CATALOG_PROVIDER_KEY_HEADER = "X-L28-Provider-Public-Key"
 DISCOVERY_PATH = "/v1/l28/public-testnet/services"
 HELLO_PATH = "/v1/l28/public-testnet/provider_hello"
 SESSION_PATH = "/v1/l28/public-testnet/session"
@@ -212,7 +221,7 @@ def public_testnet_binding() -> dict[str, Any]:
 
 
 def build_service_discovery(binding: Mapping[str, Any], *, service_id: str = SERVICE_ID,
-                            private_pilot: bool = False, beta: bool = False) -> dict[str, Any]:
+                            private_pilot: bool = False, beta: bool = False, both_services: bool = False) -> dict[str, Any]:
     """Return the exact public catalog without advancing the one-shot session."""
     assert_identity_flags_unchanged()
     if service_id not in SERVICE_IDS:
@@ -244,19 +253,19 @@ def build_service_discovery(binding: Mapping[str, Any], *, service_id: str = SER
         },
         "services": [
             {
-                "service_id": service_id,
+                "service_id": advertised,
                 "asset_id": ASSET_ID,
                 "price": PRICE_L28,
                 "max_input_chars": MAX_INPUT_CHARS,
                 "one_shot": not beta,
-            }
+            } for advertised in (SERVICE_IDS if both_services else (service_id,))
         ],
         "production_authority": False,
     }
 
 
 def validate_service_discovery(body: bytes, binding: Mapping[str, Any], *, service_id: str = SERVICE_ID,
-                               private_pilot: bool = False, beta: bool = False) -> dict[str, Any]:
+                               private_pilot: bool = False, beta: bool = False, both_services: bool = False) -> dict[str, Any]:
     """Fail closed unless discovery is the exact catalog for this binding."""
     enforce_body_bound(len(body))
     try:
@@ -270,9 +279,9 @@ def validate_service_discovery(body: bytes, binding: Mapping[str, Any], *, servi
         )
     except PublicTestnetError:
         raise
-    except (TypeError, UnicodeError, ValueError, json.JSONDecodeError) as exc:
+    except (TypeError, UnicodeError, ValueError, RecursionError) as exc:
         raise PublicTestnetError("discovery_invalid") from exc
-    expected = build_service_discovery(binding, service_id=service_id, private_pilot=private_pilot, beta=beta)
+    expected = build_service_discovery(binding, service_id=service_id, private_pilot=private_pilot, beta=beta, both_services=both_services)
     canonical_expected = json.dumps(
         expected,
         sort_keys=True,
@@ -364,6 +373,8 @@ def parse_frame(body: bytes, *, expected_sequence: int, binding: Mapping[str, An
 
 
 class PublicProvider:
+    quote_only = False
+
     def __init__(self, *, service_id: str = SERVICE_ID) -> None:
         if service_id not in SERVICE_IDS:
             raise PublicTestnetError("service_invalid")
@@ -399,20 +410,27 @@ class PublicProvider:
             frame = parse_frame(body, expected_sequence=self.expected, binding=self.binding)
             if frame["message_type"] == "service_request":
                 return self._quote_for(frame["payload"])
-            if frame["message_type"] == "payment_package":
+            if frame["message_type"] == "payment_package" and not self.quote_only:
                 return self._settle(frame["payload"])
             raise PublicTestnetError("wrong_sequence")
 
     def _quote_for(self, request: dict[str, Any]) -> dict[str, Any]:
-        verified = verify_service_request(request, service_id=self.service_id)
+        quote_only = getattr(self, "quote_only", False)
+        if quote_only and (set(request) != {*REQUEST_BODY_FIELDS, "request_id", "signature"}
+                                or not isinstance(request["input"], dict) or set(request["input"]) != {"text"}):
+            raise PublicTestnetError("request_fields_invalid")
+        selected = request.get("service_id") if quote_only else self.service_id
+        verified = verify_service_request(request, service_id=selected)
         if verified["provider_identity"] != self.identity:
             raise PublicTestnetError("wrong_provider_identity")
-        quote = build_service_quote(self._key, request=request)
+        quote = build_service_quote(self._key, request=request, created_at=quote_time_seconds())
         if quote["amount"] != PRICE_L28:
             raise PublicTestnetError("wrong_amount")
         self._request = request
         self._quote = quote
         self.expected = 4
+        if quote_only:
+            self.finished.set()
         return json.loads(frame_bytes("service_quote", 3, quote, self.binding))
 
     def _settle(self, package: Mapping[str, Any]) -> dict[str, Any]:
@@ -521,13 +539,164 @@ def verify_purchase_artifacts(
     return dict(result["output"])
 
 
+_HANDOFF_FIELDS = {"request", "quote", "payment_tx", "payment_authorization"}
+
+
+def capture_beta_handoff(path: Path, handoff: dict[str, Any]) -> None:
+    """A failed exclusive capture consumes this path and prevents handoff."""
+    if set(handoff) != _HANDOFF_FIELDS:
+        raise PublicTestnetError("beta_handoff_invalid")
+    data = _pilot_bytes(handoff)
+    enforce_body_bound(len(data))
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(data)
+        stream.flush()
+        os.fsync(stream.fileno())
+    if os.name == "posix":
+        directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+
+
+def preview_signed_summary_quote(input_text: str, request_frame: Path, quote_frame: Path,
+                                 enrollment: Path) -> dict[str, Any]:
+    """Inspect a recorded HTTP offer using only signed public inputs."""
+    pin, _, _ = load_beta_config(enrollment)
+    binding = public_testnet_binding()
+
+    def read_payload(path: Path, sequence: int) -> dict[str, Any]:
+        with path.open("rb") as stream:
+            return parse_frame(stream.read(MAX_BODY_BYTES + 1), expected_sequence=sequence,
+                               binding=binding)["payload"]
+
+    request = read_payload(request_frame, 2)
+    quote = read_payload(quote_frame, 3)
+    if (set(request) != {*REQUEST_BODY_FIELDS, "request_id", "signature"}
+            or set(quote) != {*QUOTE_BODY_FIELDS, "quote_id", "signature"}):
+        raise PublicTestnetError("quote_preview_invalid")
+    if quote["provider_public_key"] != pin:
+        raise PublicTestnetError("provider_pin_mismatch")
+    if request["service_id"] != SUMMARY_SERVICE_ID or request["input"] != {"text": input_text}:
+        raise PublicTestnetError("quote_request_mismatch")
+    verified = verify_service_quote(quote, request=request)
+    return {
+        "signature_verified": True,
+        "quote_id": quote["quote_id"],
+        "request_id": verified["request_id"],
+        "service_id": verified["service_id"],
+        "provider_identity": verified["provider_identity"],
+        "provider_public_key": pin,
+        "price_l28": verified["amount"],
+        "asset_id": verified["asset_id"],
+        "created_at": verified["created_at"],
+        "expires_at": verified["expires_at"],
+    }
+
+
+def verify_summary_handoff(handoff: dict[str, Any], pin: str) -> None:
+    from coin import two_agent_service_transaction_demo as service
+    from coin.disposable_offline_transfer_demo import SIGNABLE_FIELDS
+
+    if not isinstance(handoff, dict) or set(handoff) != _HANDOFF_FIELDS:
+        raise PublicTestnetError("beta_handoff_invalid")
+    request, quote = handoff["request"], handoff["quote"]
+    payment, authorization = handoff["payment_tx"], handoff["payment_authorization"]
+    shapes = (
+        (request, service.REQUEST_BODY_FIELDS, "request_id"),
+        (quote, service.QUOTE_BODY_FIELDS, "quote_id"),
+        (payment, SIGNABLE_FIELDS, "id"),
+        (authorization, service.PAYMENT_AUTH_BODY_FIELDS, "authorization_id"),
+    )
+    for obj, fields, identifier in shapes:
+        if not isinstance(obj, dict) or set(obj) != {*fields, identifier, "signature"}:
+            raise PublicTestnetError("beta_handoff_invalid")
+    if quote["provider_public_key"] != pin:
+        raise PublicTestnetError("provider_pin_mismatch")
+    verify_service_request(request, service_id=SUMMARY_SERVICE_ID)
+    verify_payment_intent_binding(request=request, quote=quote, payment_tx=payment,
+                                  payment_authorization=authorization)
+    if not verify_transfer_signature(payment):
+        raise PublicTestnetError("payment_signature_invalid")
+
+
+def verify_summary_delivery(delivery: dict[str, Any], *, request: dict[str, Any],
+                            quote: dict[str, Any], payment: dict[str, Any], pin: str) -> dict[str, Any]:
+    """Authenticate the recorded delivery against its verified payment handoff."""
+    from coin import two_agent_service_transaction_demo as service
+
+    if not isinstance(delivery, dict) or set(delivery) != {"service_result", "receipt"}:
+        raise PublicTestnetError("beta_delivery_invalid")
+    result, receipt = delivery["service_result"], delivery["receipt"]
+    # Authenticate the stored bytes with the existing signing domains. The live
+    # result verifier also recomputes the summary; recovery only reads paid work.
+    for obj, fields, identifier, domain in (
+        (result, service.RESULT_BODY_FIELDS, "service_result_id", service.RESULT_SIGN_DOMAIN),
+        (receipt, service.RECEIPT_BODY_FIELDS, "receipt_id", service.RECEIPT_SIGN_DOMAIN),
+    ):
+        if not isinstance(obj, dict) or set(obj) != {*fields, identifier, "signature"}:
+            raise PublicTestnetError("beta_delivery_invalid")
+        body = service._artifact_body(obj, fields)
+        if (obj[identifier] != service._digest(body) or obj["provider_public_key"] != pin
+                or obj["request_id"] != request["request_id"] or obj["quote_id"] != quote["quote_id"]
+                or obj["provider_identity"] != payment["receiver"] or obj["payment_tx_id"] != payment["id"]):
+            raise PublicTestnetError("beta_delivery_binding_invalid")
+        service._verify_domain(domain=domain, body=body, public_key_hex=pin, signature_hex=obj["signature"])
+    digest = hashlib.sha256(request["input"]["text"].encode()).hexdigest()
+    if (result["profile"] != service.DEMO_PROFILE or result["message_type"] != "service_result"
+            or result["service_id"] != SUMMARY_SERVICE_ID or result["input_digest"] != digest
+            or not isinstance(result["output"], dict) or result["output"].get("input_digest") != digest
+            or not isinstance(result["output"].get("summary"), str)
+            or receipt["receipt_profile"] != "l28-two-agent-service-receipt/v0.1"
+            or receipt["service_result_id"] != result["service_result_id"]
+            or receipt["payer_identity"] != payment["sender"] or receipt["asset_id"] != ASSET_ID
+            or receipt["amount"] != payment["amount"] or receipt["payment_verified"] is not True
+            or receipt["service_executed"] is not True):
+        raise PublicTestnetError("beta_delivery_binding_invalid")
+    return delivery
+
+
+def recover_paid_summary(requester_record: Path, provider_store: Path, enrollment: Path) -> dict[str, Any]:
+    """Verify original signed delivery offline without running the summary service."""
+    from coin.durable_restart_safe_service_demo import DurableStore
+
+    pin, clients, context = load_beta_config(enrollment)
+    if not requester_record.is_file():
+        raise PublicTestnetError("beta_handoff_missing")
+    with requester_record.open("rb") as stream:
+        handoff = _pilot_json(stream.read(MAX_BODY_BYTES + 1))
+    verify_summary_handoff(handoff, pin)
+    payment = handoff["payment_tx"]
+    opening = {public_identity(payer): 100 for _, payer in clients.values()}
+    if payment["sender"] not in opening:
+        raise PublicTestnetError("beta_payer_unknown")
+    opening[public_identity(pin)] = 0
+    store = DurableStore(provider_store, context_digest=context, beta_balances=opening)
+    delivery = _pilot_json(store.read_closed_beta_delivery(payment))
+    return verify_summary_delivery(delivery, request=handoff["request"], quote=handoff["quote"], payment=payment, pin=pin)
+
+
+@dataclass(frozen=True)
+class PendingSummaryQuote:
+    """Public terms and the continuation for this requester's original exchange."""
+    terms: dict[str, Any]
+    approve: Callable[[str, int], dict[str, Any]]
+    retrieve: Callable[[], dict[str, Any]]
+
+
 def run_requester(exchange: Any, input_text: str, binding: Mapping[str, Any], *, service_id: str = SERVICE_ID,
                   payer_key: Ed25519PrivateKey | None = None, private_pilot: bool = False,
                   payment_nonce: int = 100, expected_provider_key: str | None = None,
-                  beta: bool = False) -> dict[str, Any]:
+                  beta: bool = False, recovery_record: Path | None = None,
+                  pending_deadline: float | None = None, pending_service_id: str = SUMMARY_SERVICE_ID,
+                  quote_only: bool = False,
+                  max_price_l28: int | None = None, expected_quote_id: str | None = None) -> dict[str, Any] | PendingSummaryQuote:
     discovery_body = exchange("GET", DISCOVERY_PATH, None)
-    discovery = validate_service_discovery(discovery_body, binding, service_id=service_id, private_pilot=private_pilot, beta=beta)
-    service = discovery["services"][0]
+    discovery = validate_service_discovery(discovery_body, binding, service_id=service_id, private_pilot=private_pilot,
+                                           beta=beta, both_services=quote_only)
+    service = next(row for row in discovery["services"] if row["service_id"] == service_id)
     payer = payer_key if payer_key is not None else Ed25519PrivateKey.generate()
     hello_body = exchange("GET", HELLO_PATH, None)
     hello_frame = parse_frame(hello_body, expected_sequence=1, binding=binding)
@@ -538,57 +707,115 @@ def run_requester(exchange: Any, input_text: str, binding: Mapping[str, Any], *,
     quote_body = exchange("POST", SESSION_PATH, frame_bytes("service_request", 2, request, binding))
     quote_frame = parse_frame(quote_body, expected_sequence=3, binding=binding)
     quote = quote_frame["payload"]
-    verify_service_quote(quote, request=request)
+    verify_purchase_quote(quote, request=request, max_price_l28=max_price_l28, expected_quote_id=expected_quote_id)
     if quote["amount"] != PRICE_L28 or quote["amount"] != TRANSFER_AMOUNT:
         raise PublicTestnetError("wrong_amount")
-    payment_tx = build_signed_transfer(
-        payer,
-        receiver=hello["provider_identity"],
-        amount=PRICE_L28,
-        timestamp=DEMO_TIMESTAMP,
-        nonce=payment_nonce,
-    )
-    authorization = build_payment_authorization(payer, request=request, quote=quote, payment_tx=payment_tx)
-    result_body = exchange(
-        "POST",
-        SESSION_PATH,
-        frame_bytes(
-            "payment_package",
-            4,
-            {"payment_tx": payment_tx, "payment_authorization": authorization},
-            binding,
-        ),
-    )
-    result_frame = parse_frame(result_body, expected_sequence=5, binding=binding)
-    package = result_frame["payload"]
-    if tuple(sorted(package)) != ("receipt", "service_result"):
-        raise PublicTestnetError("unexpected_field")
-    service_result = package["service_result"]
-    receipt = package["receipt"]
-    artifacts = {"request": request, "quote": quote, "payment_tx": payment_tx,
-                 "payment_authorization": authorization, "service_result": service_result, "receipt": receipt}
-    output = verify_purchase_artifacts(artifacts, input_text=input_text, service_id=service_id)
-    del payer
-    return {
-        "service_discovery_received": True,
-        "service_discovery_verified": True,
-        "discovered_service_id": service["service_id"],
-        "discovered_price": service["price"],
-        "provider_hello_received": True,
-        "service_request_sent": True,
-        "service_quote_received": True,
-        "quote_verified": True,
-        "quoted_amount": PRICE_L28,
-        "payment_package_sent": True,
-        "service_result_package_received": True,
-        "service_result_verified": True,
-        "receipt_verified": True,
-        "service_executed": True,
-        "payment_tx_id": payment_tx["id"],
-        "service_output": output,
-        "public_artifacts": artifacts,
-        "production_keys_used": False,
-    }
+
+    if quote_only:
+        if quote["provider_public_key"] != expected_provider_key:
+            raise PublicTestnetError("provider_pin_mismatch")
+        if (quote["service_id"] != service_id or request["input"] != {"text": input_text}
+                or set(quote) != {*QUOTE_BODY_FIELDS, "signature", "quote_id"}):
+            raise PublicTestnetError("quote_request_mismatch")
+        return {"service_id": service_id, "quote_id": quote["quote_id"], "price_l28": quote["amount"],
+                "provider_public_key": expected_provider_key, "expires_at": quote["expires_at"],
+                "input_sha256": hashlib.sha256(request["input"]["text"].encode("utf-8")).hexdigest(),
+                "request": request, "quote": quote}
+
+    def complete() -> dict[str, Any]:
+        payment_tx = build_signed_transfer(
+            payer,
+            receiver=hello["provider_identity"],
+            amount=PRICE_L28,
+            timestamp=DEMO_TIMESTAMP,
+            nonce=payment_nonce,
+        )
+        authorization = build_payment_authorization(payer, request=request, quote=quote, payment_tx=payment_tx)
+        handoff = {"request": request, "quote": quote, "payment_tx": payment_tx, "payment_authorization": authorization}
+        if beta:
+            capture_beta_handoff(recovery_record or Path.home() / f"l28-paid-summary-{payment_tx['id']}.json", handoff)
+        result_body = exchange(
+            "POST",
+            SESSION_PATH,
+            frame_bytes(
+                "payment_package",
+                4,
+                {"payment_tx": payment_tx, "payment_authorization": authorization},
+                binding,
+            ),
+        )
+        result_frame = parse_frame(result_body, expected_sequence=5, binding=binding)
+        package = result_frame["payload"]
+        if tuple(sorted(package)) != ("receipt", "service_result"):
+            raise PublicTestnetError("unexpected_field")
+        service_result = package["service_result"]
+        receipt = package["receipt"]
+        artifacts = {**handoff, "service_result": service_result, "receipt": receipt}
+        output = verify_purchase_artifacts(artifacts, input_text=input_text, service_id=service_id)
+        return {
+            "service_discovery_received": True,
+            "service_discovery_verified": True,
+            "discovered_service_id": service["service_id"],
+            "discovered_price": service["price"],
+            "provider_hello_received": True,
+            "service_request_sent": True,
+            "service_quote_received": True,
+            "quote_verified": True,
+            "quoted_amount": PRICE_L28,
+            "payment_package_sent": True,
+            "service_result_package_received": True,
+            "service_result_verified": True,
+            "receipt_verified": True,
+            "service_executed": True,
+            "payment_tx_id": payment_tx["id"],
+            "service_output": output,
+            "public_artifacts": artifacts,
+            "production_keys_used": False,
+        }
+
+    if pending_deadline is None:
+        return complete()
+    if service_id != pending_service_id or quote["provider_public_key"] != expected_provider_key:
+        raise PublicTestnetError("provider_pin_mismatch")
+
+    consumed = False
+    original_quote_id = quote["quote_id"]
+
+    def verify_pending(quote_id: str, price_limit: int | None) -> None:
+        if quote.get("provider_public_key") != expected_provider_key:
+            raise PublicTestnetError("provider_pin_mismatch")
+        verify_purchase_quote(quote, request=request, expected_quote_id=quote_id, max_price_l28=price_limit)
+        if time.monotonic() >= pending_deadline:
+            raise PublicTestnetError("developer_deadline_expired")
+
+    def public_terms() -> dict[str, Any]:
+        terms = {field: quote[field] for field in ("quote_id", "service_id", "provider_identity",
+                                                   "provider_public_key", "expires_at")}
+        terms["input_sha256"] = hashlib.sha256(request["input"]["text"].encode("utf-8")).hexdigest()
+        return {**terms, "price_l28": quote["amount"], "signature_verified": True}
+
+    original_terms = public_terms()
+
+    def retrieve() -> dict[str, Any]:
+        if consumed:
+            raise PublicTestnetError("pending_quote_unavailable")
+        verify_pending(original_quote_id, None)
+        terms = public_terms()
+        if terms != original_terms:
+            raise PublicTestnetError("pending_quote_invalid")
+        return terms
+
+    def approve(quote_id: str, price_limit: int) -> dict[str, Any]:
+        nonlocal consumed
+        if consumed:
+            raise PublicTestnetError("pending_quote_unavailable")
+        consumed = True
+        validate_expected_quote_id(quote_id)
+        validate_max_price_l28(price_limit)
+        verify_pending(quote_id, price_limit)
+        return complete()
+
+    return PendingSummaryQuote(original_terms, approve, retrieve)
 
 
 def provider_evidence_record(evidence: Mapping[str, Any], *, network_id: str, shutdown_complete: bool) -> dict[str, Any]:
@@ -1034,6 +1261,8 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Connection", "close")
+        if self.path == DISCOVERY_PATH:
+            self.send_header(CATALOG_PROVIDER_KEY_HEADER, self.server.provider.public_key)
         self.end_headers()
         self.wfile.write(body)
 
@@ -1059,7 +1288,8 @@ class _Handler(BaseHTTPRequestHandler):
             return
         if self.path == DISCOVERY_PATH:
             try:
-                self._ok(build_service_discovery(self.server.provider.binding, service_id=self.server.provider.service_id))
+                self._ok(build_service_discovery(self.server.provider.binding, service_id=self.server.provider.service_id,
+                                                 both_services=getattr(self.server.provider, "quote_only", False)))
             except PublicTestnetError as exc:
                 self._error(exc.code)
             return
@@ -1375,6 +1605,14 @@ class _DeveloperSocketDeadline:
 class _DeveloperServer(_Server):
     request_count = 0
     deadline = float('inf')
+    tls_context = None
+
+    def finish_request(self, request, client_address):
+        if self.tls_context is None:
+            return super().finish_request(request, client_address)
+        # The existing socket guard also bounds the TLS handshake.
+        with self.tls_context.wrap_socket(request, server_side=True) as secure:
+            super().finish_request(secure, client_address)
 
     def process_request(self, request: Any, client_address: Any) -> None:
         self.request_count += 1
@@ -1695,15 +1933,15 @@ def _beta_stop_signal():
 
 
 class _BetaProvider(DeveloperProvider):
-    def __init__(self, state_dir, key, payer_keys, digest, *, initialize):
+    def __init__(self, state_dir, key, payer_keys, digest, *, initialize, service_id=SUMMARY_SERVICE_ID):
         from coin.durable_restart_safe_service_demo import DurableProvider
 
-        PublicProvider.__init__(self, service_id=SUMMARY_SERVICE_ID)
+        PublicProvider.__init__(self, service_id=service_id)
         self.payers = {public_identity(payer) for payer in payer_keys}
         provider = public_identity(_public_key_hex(key))
         balances = {payer: 100 for payer in self.payers}
         balances[provider] = 0
-        self.backend = DurableProvider(state_dir, service_id=SUMMARY_SERVICE_ID,
+        self.backend = DurableProvider(state_dir, service_id=service_id,
             context_digest=digest, beta_balances=balances, beta_key=key, beta_initialize=initialize)
         self._key = key
         self.public_key, self.identity = self.backend.public_key, self.backend.identity
@@ -1727,7 +1965,7 @@ class _BetaProvider(DeveloperProvider):
             raise PublicTestnetError("beta_payer_mismatch")
         if self.backend.store.snapshot()["balances"][self.payer] < PRICE_L28:
             raise PublicTestnetError("beta_balance_exhausted")
-        quote = build_service_quote(self._key, request=request)
+        quote = build_service_quote(self._key, request=request, created_at=quote_time_seconds())
         # The signed quote binds the payment authorization to this attempt.
         body = {k: v for k, v in quote.items() if k not in ("signature", "quote_id")}
         body["nonce"] = self.token
@@ -1853,10 +2091,20 @@ def _developer_resolve(host: str, port: int, deadline: float) -> set[str]:
         return {str(ipaddress.IPv4Address(ip)) for ip in json.loads(raw)}
 
 
-def purchase_developer_summary(endpoint: str, input_text: str, *, expected_provider_key: str,
-                               tls_context: ssl.SSLContext, loopback_test: bool = False,
-                               approved_private_origin: str | None = None,
-                               beta_payer: Ed25519PrivateKey | None = None) -> dict[str, Any]:
+def _enrolled_shared_ipv4(variable: str) -> str:
+    value = os.environ.get(variable, "")
+    try:
+        address = ipaddress.IPv4Address(value)
+    except ValueError:
+        raise PublicTestnetError("developer_private_enrollment_invalid") from None
+    if str(address) != value or address not in ipaddress.IPv4Network("100.64.0.0/10"):
+        raise PublicTestnetError("developer_private_enrollment_invalid")
+    return value
+
+
+def _developer_transport(endpoint: str, *, expected_provider_key: str, tls_context: ssl.SSLContext,
+                         loopback_test: bool, approved_private_origin: str | None, beta: bool,
+                         check_catalog_provider: bool = False):
     parsed = urllib.parse.urlsplit(endpoint)
     host = parsed.hostname
     if (parsed.scheme != "https" or not host or parsed.username or parsed.password
@@ -1864,11 +2112,11 @@ def purchase_developer_summary(endpoint: str, input_text: str, *, expected_provi
             or tls_context.verify_mode != ssl.CERT_REQUIRED or not tls_context.check_hostname
             or not _lan_pin(expected_provider_key)):
         raise PublicTestnetError("developer_endpoint_or_trust_invalid")
-    if beta_payer is not None and approved_private_origin is not None:
+    if beta and approved_private_origin is not None:
         raise PublicTestnetError("beta_private_origin_unsupported")
-    if loopback_test and host != (LOOPBACK_HOST if beta_payer is None else "localhost"):
+    if loopback_test and host != (LOOPBACK_HOST if not beta else "localhost"):
         raise PublicTestnetError("developer_loopback_required")
-    private_ip = "100.66.229.15"
+    private_ip = None
     if approved_private_origin is not None:
         # The configured origin supplies the operator-approved DNS name and port.
         # Never substitute the numeric socket address for the TLS server name.
@@ -1881,6 +2129,7 @@ def purchase_developer_summary(endpoint: str, input_text: str, *, expected_provi
         )
         if loopback_test or endpoint.rstrip("/") != approved_private_origin.rstrip("/") or not dns_name:
             raise PublicTestnetError("developer_private_origin_invalid")
+        private_ip = _enrolled_shared_ipv4("L28_PRIVATE_ORIGIN_IPV4")
     deadline = time.monotonic() + SESSION_DEADLINE_SECONDS
 
     def exchange(method: str, path: str, body: bytes | None) -> bytes:
@@ -1922,10 +2171,12 @@ def purchase_developer_summary(endpoint: str, input_text: str, *, expected_provi
             guard.check()
             enforce_body_bound(len(payload))
             if reply.status != 200:
-                if (beta_payer is not None and reply.status == 400
+                if (beta and reply.status == 400
                         and payload == b'{"error":"beta_balance_exhausted","ok":false}'):
                     raise PublicTestnetError("beta_balance_exhausted")
                 raise PublicTestnetError("request_rejected")
+            if check_catalog_provider and path == DISCOVERY_PATH and reply.headers.get_all(CATALOG_PROVIDER_KEY_HEADER) != [expected_provider_key]:
+                raise PublicTestnetError("provider_pin_mismatch")
             return payload
         except (OSError, http.client.HTTPException) as exc:
             if guard is not None:
@@ -1936,10 +2187,44 @@ def purchase_developer_summary(endpoint: str, input_text: str, *, expected_provi
             if guard is not None:
                 guard.close()
 
+    return exchange, deadline
+
+
+def discover_developer_summary(endpoint: str, *, expected_provider_key: str, tls_context: ssl.SSLContext,
+                               loopback_test: bool = False, approved_private_origin: str | None = None,
+                               beta: bool = False, both_services: bool = False) -> dict[str, Any]:
+    """Read the catalog from the enrolled HTTPS origin without opening a purchase session."""
+    exchange, _ = _developer_transport(endpoint, expected_provider_key=expected_provider_key, tls_context=tls_context,
+        loopback_test=loopback_test, approved_private_origin=approved_private_origin, beta=beta, check_catalog_provider=True)
+    catalog = validate_service_discovery(exchange("GET", DISCOVERY_PATH, None), public_testnet_binding(),
+                                         service_id=SUMMARY_SERVICE_ID, beta=beta, both_services=both_services)
+    return {"provider_identity": public_identity(expected_provider_key), "provider_public_key": expected_provider_key,
+            "catalog": catalog}
+
+
+def quote_developer_service(endpoint: str, service_id: str, input_text: str, *, expected_provider_key: str,
+                            tls_context: ssl.SSLContext) -> dict[str, Any]:
+    _validate_service_input(input_text, service_id)
+    exchange, _ = _developer_transport(endpoint, expected_provider_key=expected_provider_key, tls_context=tls_context,
+        loopback_test=True, approved_private_origin=None, beta=False, check_catalog_provider=True)
+    return run_requester(exchange, input_text, public_testnet_binding(), service_id=service_id,
+                         expected_provider_key=expected_provider_key, quote_only=True)
+
+
+def purchase_developer_summary(endpoint: str, input_text: str, *, expected_provider_key: str,
+                               tls_context: ssl.SSLContext, loopback_test: bool = False,
+                               approved_private_origin: str | None = None,
+                               beta_payer: Ed25519PrivateKey | None = None, recovery_record: Path | None = None,
+                               max_price_l28: int | None = None, expected_quote_id: str | None = None,
+                               prepare_quote: bool = False) -> dict[str, Any] | PendingSummaryQuote:
+    exchange, deadline = _developer_transport(endpoint, expected_provider_key=expected_provider_key, tls_context=tls_context,
+        loopback_test=loopback_test, approved_private_origin=approved_private_origin, beta=beta_payer is not None)
     return run_requester(exchange, input_text, public_testnet_binding(), service_id=SUMMARY_SERVICE_ID,
                          expected_provider_key=expected_provider_key, payer_key=beta_payer,
                          payment_nonce=secrets.randbits(53) if beta_payer is not None else 100,
-                         beta=beta_payer is not None)
+                         beta=beta_payer is not None, recovery_record=recovery_record,
+                         max_price_l28=max_price_l28, expected_quote_id=expected_quote_id,
+                         **({"pending_deadline": deadline} if prepare_quote else {}))
 
 
 def _lan_pin(pin: str) -> bool:
@@ -2139,10 +2424,27 @@ def execute_local_release_example(input_text: str, *, service_id: str = SERVICE_
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["recover-paid-summary"]:
+        parser = argparse.ArgumentParser(prog="recover-paid-summary", allow_abbrev=False)
+        parser.add_argument("--requester-record", required=True, type=Path)
+        parser.add_argument("--closed-provider-store", required=True, type=Path)
+        parser.add_argument("--beta-config", required=True, type=Path, help="Independently trusted public enrollment")
+        args = parser.parse_args(argv[1:])
+        from coin.durable_restart_safe_service_demo import DurableRuntimeError
+
+        try:
+            delivery = recover_paid_summary(args.requester_record, args.closed_provider_store, args.beta_config)
+        except (PublicTestnetError, ServiceDemoError, TransferDemoError, DurableRuntimeError, OSError, ValueError,
+                TypeError, KeyError, RecursionError, OverflowError):
+            print("beta_recovery_rejected", file=sys.stderr)
+            return 1
+        print(_pilot_bytes(delivery).decode("utf-8"))
+        return 0
     parser = argparse.ArgumentParser(prog="python -m coin.public_testnet_service_demo")
     parser.add_argument(
         "--role",
-        choices=("parent", "provider", "requester", "local-example", "pilot-config", "pilot-runtime-check", "developer-provider", "beta-provider"),
+        choices=("parent", "provider", "requester", "local-example", "pilot-config", "pilot-runtime-check", "developer-provider", "beta-provider", "quote-provider"),
         default="parent",
     )
     parser.add_argument("--public-endpoint")
@@ -2157,6 +2459,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--beta-config", type=Path)
     parser.add_argument("--beta-provider-key", type=Path)
     parser.add_argument("--beta-origin-token", type=Path)
+    parser.add_argument("--tls-server-cert", type=Path)
+    parser.add_argument("--tls-server-key", type=Path)
+    parser.add_argument("--tls-client-ca", type=Path)
     parser.add_argument("--beta-init", action="store_true")
     parser.add_argument("--replay-artifacts", type=Path)
     parser.add_argument("--pilot-session")
@@ -2172,6 +2477,8 @@ def main(argv: list[str] | None = None) -> int:
             args.second_input is not None and not (args.private_pilot and args.role == "requester")
         ):
             raise PublicTestnetError("pilot_cli_invalid")
+        if args.role != "quote-provider" and any((args.tls_server_cert, args.tls_server_key, args.tls_client_ca)):
+            raise PublicTestnetError("quote_provider_tls_options_invalid")
         if args.role == "beta-provider":
             if any((args.private_pilot, args.pilot_config, args.pilot_session, args.replay_artifacts,
                     args.public_endpoint, args.provider_node_key, args.requester_node_key)):
@@ -2212,12 +2519,23 @@ def main(argv: list[str] | None = None) -> int:
                 result = run_pilot_requester(config, args.input, replay_artifacts=replay, second_input=args.second_input)
             print(_pilot_bytes(result).decode(), flush=True)
             return 0
-        if args.role == "developer-provider":
+        if args.role in ("developer-provider", "quote-provider"):
+            quote_only = args.role == "quote-provider"
+            tls = None
+            if quote_only:
+                if not all((args.tls_server_cert, args.tls_server_key, args.tls_client_ca)):
+                    raise PublicTestnetError("quote_provider_tls_required")
+                tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+                tls.verify_mode = ssl.CERT_REQUIRED
+                tls.load_verify_locations(cafile=args.tls_client_ca)
+                tls.load_cert_chain(args.tls_server_cert, args.tls_server_key)
             if args.state_dir is None or not args.state_dir.is_absolute():
                 raise PublicTestnetError("developer_state_dir_required")
             provider = DeveloperProvider(args.state_dir)
+            provider.quote_only = quote_only
             try:
                 with _DeveloperServer(provider, args.port) as server:
+                    server.tls_context = tls
                     server.timeout = 0.25
                     deadline = server.deadline = time.monotonic() + SESSION_DEADLINE_SECONDS - 5
                     print(json.dumps({"coordination": "developer_ready", "port": server.server_port,
@@ -2225,6 +2543,8 @@ def main(argv: list[str] | None = None) -> int:
                     while server.request_count < 12 and not provider.finished.is_set() and time.monotonic() < deadline:
                         # Serve serially so completion cannot race the response.
                         server.handle_request()
+                    if quote_only and provider.finished.is_set():
+                        provider.evidence = {"quote_id": provider._quote["quote_id"], "service_id": provider._quote["service_id"]}
                     if provider.evidence is None:
                         raise PublicTestnetError("developer_incomplete_preserve_store")
                 print(json.dumps({"coordination": "developer_evidence", "evidence": provider.evidence,

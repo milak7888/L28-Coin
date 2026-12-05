@@ -135,7 +135,7 @@ e.serve(bind=e.LOOPBACK, port=0, source=e.LOOPBACK, hostname=e.HOST,
 
 
 @pytest.mark.parametrize("flags,expected", [
-    (["--physical"], ("100.66.229.15", 8443, "100.98.56.15", 28429)),
+    (["--physical"], ("100.64.10.1", 8443, "100.64.10.2", 28429)),
     (["--loopback-test", "--upstream-port", "18080"],
      ("127.0.0.1", 0, "127.0.0.1", 18080)),
     ([], None),
@@ -144,6 +144,9 @@ e.serve(bind=e.LOOPBACK, port=0, source=e.LOOPBACK, hostname=e.HOST,
     (["--loopback-test"], None),
 ])
 def test_edge_mode_selection(monkeypatch, flags, expected):
+    monkeypatch.setenv("L28_PRIVATE_ORIGIN_IPV4", "100.64.10.1")
+    monkeypatch.setenv("L28_PRIVATE_CLIENT_IPV4", "100.64.10.2")
+    monkeypatch.setenv("L28_PRIVATE_ORIGIN_HOST", "edge.example.invalid")
     from types import SimpleNamespace
 
     ctx = SimpleNamespace(load_cert_chain=lambda *_: None,
@@ -162,7 +165,7 @@ def test_edge_mode_selection(monkeypatch, flags, expected):
         edge_module.main(argv)
         options, = calls
         assert tuple(options[k] for k in ("bind", "port", "source", "upstream_port")) == expected
-        assert options["hostname"] == "pjay.tail8ba219.ts.net"
+        assert options["hostname"] == ("edge.example.invalid" if "--physical" in flags else "localhost")
         assert options["fingerprint"] == "a" * 64
         assert options["context"].verify_mode == ssl.CERT_REQUIRED
 
@@ -234,7 +237,7 @@ def test_purchase_slot_consumed_before_failed_forward(monkeypatch):
 def test_purchase_expired_shared_attempt_rejected_before_socket(monkeypatch):
     monkeypatch.setattr(edge_module.socket, "socket", lambda *_: pytest.fail("socket opened"))
     with pytest.raises(ValueError, match="invalid_shared_attempt_start"):
-        edge_module.serve(bind=edge_module.MAC, port=8443, source=edge_module.CLIENT,
+        edge_module.serve(bind="100.64.10.1", port=8443, source="100.64.10.2",
             hostname=edge_module.HOST, context=None, fingerprint="a"*64, upstream_port=28429,
             purchase=True, attempt_start=time.monotonic()-106)
 
@@ -377,3 +380,22 @@ def test_beta_cross_peer_and_uncertain_payment(monkeypatch):
     assert replies[-1] == ("200 OK", b'{"result":{"z":1,"a":2}}')
     handle(a, "192.0.2.1", _post(payment))
     assert beta.uncertain and [item[2] for item in forwarded[1:]] == [quote, payment]
+
+
+@pytest.mark.parametrize("origin,source,host", [
+    (None, "100.64.10.2", "edge.example.invalid"),
+    ("100.64.10.1", "100.64.10.1", "edge.example.invalid"),
+    ("100.64.10.1", "203.0.113.1", "edge.example.invalid"),
+    ("100.64.10.1", "100.64.10.2", ""),
+])
+def test_private_edge_rejects_invalid_enrollment_before_credentials(monkeypatch, origin, source, host):
+    monkeypatch.delenv("L28_PRIVATE_ORIGIN_IPV4", raising=False)
+    if origin is not None:
+        monkeypatch.setenv("L28_PRIVATE_ORIGIN_IPV4", origin)
+    monkeypatch.setenv("L28_PRIVATE_CLIENT_IPV4", source)
+    monkeypatch.setenv("L28_PRIVATE_ORIGIN_HOST", host)
+    monkeypatch.setattr(edge_module.ssl, "SSLContext", lambda *args: pytest.fail("TLS before enrollment"))
+    with pytest.raises(SystemExit) as error:
+        edge_module.main(["--physical", "--server-cert", "unused", "--client-ca", "unused",
+                          "--server-key", "unused", "--client-sha256", "a" * 64])
+    assert error.value.code == 2

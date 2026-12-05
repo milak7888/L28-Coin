@@ -12,9 +12,12 @@ payment engine, production signer, broadcast path, or production settlement.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import http.client
 import json
+import re
 import ssl
+import secrets
 import selectors
 import subprocess
 import sys
@@ -27,13 +30,28 @@ from coin.two_agent_service_transaction_demo import (
     PRICE_L28,
     SERVICE_ID,
     SUMMARY_SERVICE_ID,
+    SERVICE_IDS,
     DemoError,
+    _validate_service_input,
     execute_two_agent_service_transaction,
+    validate_expected_quote_id,
+    validate_max_price_l28,
 )
 
 LOOPBACK_HOST = "127.0.0.1"
 PURCHASE_PATH = "/v1/l28/services/structured_text_analysis/purchase"
 MCP_TOOL_NAME = "l28_purchase_structured_text_analysis"
+MCP_PAYMENT_ID_TOOL = "l28_lookup_payment_id"
+MCP_PREVIEW_TOOL = "l28_preview_signed_summary_quote"
+MCP_CATALOG_TOOL = "l28_discover_services"
+MCP_SERVICE_QUOTE_TOOL = "l28_quote_service"
+MCP_DISCOVERY_TOOL = "l28_discover_summary_service"
+MCP_OBTAIN_TOOL = "l28_obtain_summary_quote"
+MCP_RETRIEVE_TOOL = "l28_retrieve_pending_summary_quote"
+MCP_DECLINE_TOOL = "l28_decline_pending_summary_quote"
+MCP_SESSION_RESULT_TOOL = "l28_retrieve_session_purchase_result"
+MCP_APPROVE_TOOL = "l28_approve_summary_quote"
+MCP_RECOVERY_TOOL = "l28_recover_paid_summary"
 MCP_PROTOCOL_VERSION = "2025-06-18"
 MAX_HTTP_BODY_BYTES = 8192
 RUNTIME_PROFILE = "l28-two-agent-external-access/v0.1"
@@ -64,17 +82,21 @@ def _validate_purchase_payload(payload: Any, *, service_id: str = SERVICE_ID) ->
         raise ExternalAccessError("request_fields_invalid")
     if payload.get("service_id") != service_id:
         raise ExternalAccessError("service_id_invalid")
-    input_text = payload.get("input")
-    if not isinstance(input_text, str) or not input_text or len(input_text) > MAX_INPUT_CHARS:
-        raise ExternalAccessError("input_invalid")
-    return input_text
+    try:
+        return _validate_service_input(payload["input"], service_id)
+    except DemoError as exc:
+        raise ExternalAccessError(exc.code) from exc
 
 
-def purchase_service(payload: Any) -> dict[str, Any]:
+def purchase_service(payload: Any, *, max_price_l28: int | None = None,
+                     expected_quote_id: str | None = None) -> dict[str, Any]:
     """Validate the transport request and delegate to the existing core purchase."""
     input_text = _validate_purchase_payload(payload)
     try:
-        purchase = execute_two_agent_service_transaction(input_text)
+        options = {} if max_price_l28 is None else {"max_price_l28": max_price_l28}
+        if expected_quote_id is not None:
+            options["expected_quote_id"] = expected_quote_id
+        purchase = execute_two_agent_service_transaction(input_text, **options)
     except DemoError as exc:
         raise ExternalAccessError(exc.code) from exc
     return {
@@ -187,6 +209,10 @@ def _mcp_tool_definition() -> dict[str, Any]:
             "additionalProperties": False,
             "properties": {
                 "service_id": {"type": "string", "const": SERVICE_ID},
+                "expected_quote_id": {"type": "string", "pattern": "^[0-9a-f]{64}$",
+                                      "description": "Require the exact signed quote previously approved."},
+                "max_price_l28": {"type": "integer", "minimum": 0,
+                                  "description": "Maximum disposable L28 to pay for this purchase."},
                 "input": {
                     "type": "string",
                     "minLength": 1,
@@ -195,6 +221,232 @@ def _mcp_tool_definition() -> dict[str, Any]:
             },
         },
     }
+
+
+def _pending_quote_tools(*, multi_service=False) -> list[dict[str, Any]]:
+    obtain = _mcp_tool_definition()
+    obtain["name"] = MCP_OBTAIN_TOOL
+    obtain["description"] = "Obtain one verified text-summary quote for approval in this session."
+    fields = obtain["inputSchema"]["properties"]
+    fields["service_id"]["const"] = SUMMARY_SERVICE_ID
+    del fields["expected_quote_id"], fields["max_price_l28"]
+    approve = {
+        "name": MCP_APPROVE_TOOL,
+        "description": "Approve this session's pending offer once, subject to the supplied price limit.",
+        "inputSchema": {
+            "type": "object", "additionalProperties": False,
+            "required": ["quote_id", "approval_handle", "max_price_l28"],
+            "properties": {
+                "quote_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                "approval_handle": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+                "expected_input_sha256": {
+                    "type": "string", "pattern": "^[0-9a-f]{64}$",
+                    "description": "Require the SHA-256 of your intended text encoded as exact UTF-8 bytes.",
+                },
+                "max_price_l28": {"type": "integer", "minimum": 0},
+            },
+        },
+    }
+    retrieve = {
+        "name": MCP_RETRIEVE_TOOL,
+        "description": "Retrieve this session's still-valid pending text-summary quote and approval handle.",
+        "annotations": {"readOnlyHint": True},
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    }
+    decline = {
+        "name": MCP_DECLINE_TOOL,
+        "description": "Discard this session's pending quote. The one-shot quote opportunity stays consumed.",
+        "inputSchema": {
+            "type": "object", "additionalProperties": False,
+            "required": ["quote_id", "approval_handle"],
+            "properties": {key: approve["inputSchema"]["properties"][key] for key in ("quote_id", "approval_handle")},
+        },
+    }
+    session_result = {
+        "name": MCP_SESSION_RESULT_TOOL,
+        "description": "Retrieve this session's verified paid summary result and signed receipt by approved quote ID.",
+        "annotations": {"readOnlyHint": True},
+        "inputSchema": {
+            "type": "object", "additionalProperties": False, "required": ["quote_id"],
+            "properties": {"quote_id": approve["inputSchema"]["properties"]["quote_id"]},
+        },
+    }
+    if multi_service:
+        fields["service_id"] = {"type": "string", "enum": [SUMMARY_SERVICE_ID, SERVICE_ID]}
+        obtain["description"] = "Select a text summary first, then structured analysis of its verified summary."
+        retrieve["description"] = "Retrieve this session's authenticated pending service quote."
+        session_result["description"] = "Retrieve the verified service result and receipt by approved quote ID."
+    return [obtain, approve, retrieve, decline, session_result]
+
+
+class _PendingQuoteSession:
+    def __init__(self, obtain, *, two_purchases=False, multi_service=False):
+        self.multi_service = multi_service
+        self.two_purchases = two_purchases or multi_service
+        self.attempted_inputs: set[tuple[str, str]] = set()
+        self.stopped = False
+        self.obtain = obtain
+        self.pending = None
+        self.completed: dict[str, bytes] = {}
+
+    def call(self, name, arguments):
+        if self.two_purchases and self.stopped and name != MCP_SESSION_RESULT_TOOL:
+            raise ExternalAccessError("purchase_session_stopped")
+        try:
+            return self._call(name, arguments)
+        except Exception as exc:
+            if not self.two_purchases or name == MCP_SESSION_RESULT_TOOL:
+                raise
+            # A failed approval may already have reached the durable provider.
+            self.stopped = True
+            self.pending = None
+            if isinstance(exc, (ExternalAccessError, DemoError)):
+                raise
+            raise ExternalAccessError("purchase_session_stopped") from exc
+
+    def _call(self, name, arguments):
+        if name == MCP_OBTAIN_TOOL:
+            if self.multi_service and len(self.completed) >= 2:
+                raise ExternalAccessError("purchase_session_consumed")
+            service_id = SERVICE_ID if self.multi_service and self.completed else SUMMARY_SERVICE_ID
+            text = _validate_purchase_payload(arguments, service_id=service_id)
+            if self.pending is not None:
+                raise ExternalAccessError("quote_already_pending")
+            if self.two_purchases:
+                if len(self.attempted_inputs) >= 2 or len(self.attempted_inputs) != len(self.completed):
+                    raise ExternalAccessError("purchase_session_consumed")
+                if service_id == SERVICE_ID:
+                    first = json.loads(next(iter(self.completed.values())))
+                    if text != first["service_result"]["output"]["summary"]:
+                        raise ExternalAccessError("verified_summary_required")
+                if (service_id, text) in self.attempted_inputs:
+                    raise ExternalAccessError("distinct_inputs_required")
+                self.attempted_inputs.add((service_id, text))
+            if self.multi_service:
+                offer = self.obtain(text, service_id=service_id)
+                if (offer.terms["service_id"] != service_id or
+                        offer.terms["input_sha256"] != hashlib.sha256(text.encode("utf-8")).hexdigest()):
+                    raise ExternalAccessError("quote_request_mismatch")
+            else:
+                offer = self.obtain(text)
+            handle = secrets.token_hex(16)
+            self.pending = (handle, offer)
+            return {**offer.terms, "approval_handle": handle}
+
+        if name == MCP_RETRIEVE_TOOL:
+            if arguments != {}:
+                raise ExternalAccessError("request_fields_invalid")
+            if self.pending is None:
+                raise ExternalAccessError("pending_quote_unavailable")
+            handle, offer = self.pending
+            return {**offer.retrieve(), "approval_handle": handle}
+
+        if name == MCP_SESSION_RESULT_TOOL:
+            if not isinstance(arguments, dict) or set(arguments) != {"quote_id"}:
+                raise ExternalAccessError("request_fields_invalid")
+            quote_id = validate_expected_quote_id(arguments["quote_id"])
+            if quote_id not in self.completed:
+                raise ExternalAccessError("purchase_result_unavailable")
+            return json.loads(self.completed[quote_id])
+
+        if name == MCP_DECLINE_TOOL:
+            if not isinstance(arguments, dict) or set(arguments) != {"quote_id", "approval_handle"}:
+                raise ExternalAccessError("request_fields_invalid")
+            quote_id = validate_expected_quote_id(arguments["quote_id"])
+            if self.pending is None or self.pending[0] != arguments["approval_handle"]:
+                raise ExternalAccessError("pending_quote_unavailable")
+            _, offer = self.pending
+            if offer.retrieve()["quote_id"] != quote_id:
+                raise ExternalAccessError("purchase_quote_id_mismatch")
+            self.pending = None
+            return {"declined": True, "quote_id": quote_id}
+
+        required = {"quote_id", "max_price_l28", "approval_handle"}
+        if not isinstance(arguments, dict) or set(arguments) - {"expected_input_sha256"} != required:
+            raise ExternalAccessError("request_fields_invalid")
+        quote_id = validate_expected_quote_id(arguments["quote_id"])
+        limit = validate_max_price_l28(arguments["max_price_l28"])
+        if self.pending is None or self.pending[0] != arguments["approval_handle"]:
+            raise ExternalAccessError("pending_quote_unavailable")
+        expected_input = arguments.get("expected_input_sha256")
+        if "expected_input_sha256" in arguments and (
+            not isinstance(expected_input, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_input)
+        ):
+            raise ExternalAccessError("input_digest_invalid")
+
+        pending = self.pending
+        _, offer = pending
+        self.pending = None
+        if expected_input is not None:
+            terms = offer.retrieve()
+            if terms["quote_id"] != quote_id:
+                raise ExternalAccessError("purchase_quote_id_mismatch")
+            if terms["input_sha256"] != expected_input:
+                # Only a local text mismatch is correctable. No purchase handoff has occurred.
+                self.pending = pending
+                raise ExternalAccessError("input_digest_mismatch")
+        # Leave the offer consumed even if the purchase outcome is uncertain.
+        purchase = offer.approve(quote_id, limit)
+        analysis_input = None
+        if self.multi_service and self.completed:
+            first = json.loads(next(iter(self.completed.values())))
+            analysis_input = first["service_result"]["output"]["summary"]
+        delivery = _verified_session_delivery(purchase, quote_id, offer.terms["provider_public_key"], analysis_input)
+        self.completed[quote_id] = _json_bytes(delivery, sort_keys=False)
+        return purchase
+
+
+def _verified_session_delivery(purchase, quote_id, provider_key, analysis_input=None):
+    from coin.public_testnet_service_demo import (
+        PublicTestnetError, TransferDemoError, verify_purchase_artifacts, verify_summary_delivery, verify_summary_handoff,
+    )
+
+    try:
+        artifacts = purchase["public_artifacts"]
+        handoff = {key: artifacts[key] for key in ("request", "quote", "payment_tx", "payment_authorization")}
+        quote, payment = handoff["quote"], handoff["payment_tx"]
+        if quote["quote_id"] != quote_id or purchase["payment_tx_id"] != payment["id"]:
+            raise ExternalAccessError("purchase_result_invalid")
+        delivery = {key: artifacts[key] for key in ("service_result", "receipt")}
+        if analysis_input is None:
+            verify_summary_handoff(handoff, provider_key)
+            verify_summary_delivery(delivery, request=handoff["request"], quote=quote, payment=payment, pin=provider_key)
+        else:
+            if quote["provider_public_key"] != provider_key:
+                raise ExternalAccessError("provider_pin_mismatch")
+            verify_purchase_artifacts(artifacts, input_text=analysis_input, service_id=SERVICE_ID)
+        if (purchase["service_result_verified"] is not True or purchase["receipt_verified"] is not True
+                or purchase["service_output"] != delivery["service_result"]["output"]):
+            raise ExternalAccessError("purchase_result_invalid")
+        return delivery
+    except (PublicTestnetError, DemoError, TransferDemoError, KeyError, TypeError, ValueError) as exc:
+        raise ExternalAccessError("purchase_result_invalid") from exc
+
+
+def _recover_for_mcp(arguments: Any, recovery_files: tuple[Path, Path, Path], *, lookup_only: bool) -> dict[str, Any]:
+    from coin.durable_restart_safe_service_demo import DurableRuntimeError
+    from coin.public_testnet_service_demo import PublicTestnetError, TransferDemoError, recover_paid_summary
+
+    if lookup_only:
+        if arguments != {}:
+            raise ExternalAccessError("recovery_arguments_invalid")
+    else:
+        if not isinstance(arguments, dict) or set(arguments) != {"payment_id"}:
+            raise ExternalAccessError("recovery_arguments_invalid")
+        payment_id = arguments["payment_id"]
+        if not isinstance(payment_id, str) or re.fullmatch(r"[0-9a-f]{64}", payment_id) is None:
+            raise ExternalAccessError("recovery_arguments_invalid")
+    try:
+        delivery = recover_paid_summary(*recovery_files)
+    except (PublicTestnetError, DemoError, TransferDemoError, DurableRuntimeError, OSError,
+            ValueError, TypeError, KeyError, RecursionError, OverflowError) as exc:
+        raise ExternalAccessError("recovery_rejected") from exc
+    verified_id = delivery["receipt"]["payment_tx_id"]
+    if lookup_only:
+        return {"payment_id": verified_id}
+    if verified_id != payment_id:
+        raise ExternalAccessError("recovery_rejected")
+    return delivery
 
 
 def _mcp_result(request_id: Any, result: dict[str, Any]) -> dict[str, Any]:
@@ -209,7 +461,8 @@ def _mcp_error(request_id: Any, code: int, message: str) -> dict[str, Any]:
     }
 
 
-def handle_mcp_message(message: Any, *, developer_purchase=None) -> dict[str, Any] | None:
+def handle_mcp_message(message: Any, *, developer_purchase=None, recovery_files=None, preview_files=None,
+                       pending_session=None, discover_service=None, service_quote=None) -> dict[str, Any] | None:
     if not isinstance(message, dict) or message.get("jsonrpc") != "2.0":
         return _mcp_error(message.get("id") if isinstance(message, dict) else None, -32600, "invalid_request")
 
@@ -222,6 +475,9 @@ def handle_mcp_message(message: Any, *, developer_purchase=None) -> dict[str, An
     if method == "initialize":
         if "id" not in message:
             return _mcp_error(None, -32600, "initialize_requires_id")
+        if pending_session is not None:
+            pending_session.pending = None
+            pending_session.completed.clear()
         return _mcp_result(
             request_id,
             {
@@ -239,14 +495,61 @@ def handle_mcp_message(message: Any, *, developer_purchase=None) -> dict[str, An
             return None
         return _mcp_result(request_id, {})
 
+    two_purchases = pending_session is not None and pending_session.two_purchases
+    tool_name = MCP_SERVICE_QUOTE_TOOL if service_quote is not None else MCP_TOOL_NAME
+    discovery_name = MCP_CATALOG_TOOL if service_quote is not None else MCP_DISCOVERY_TOOL
+    if recovery_files is not None:
+        tool_name = MCP_RECOVERY_TOOL
+    elif preview_files is not None:
+        tool_name = MCP_PREVIEW_TOOL
+    elif developer_purchase is not None:
+        tool_name = "l28_purchase_developer_summary"
+
     if method == "tools/list":
         if "id" not in message:
             return _mcp_error(None, -32600, "tools_list_requires_id")
+        if recovery_files is not None:
+            tool = {
+                "name": tool_name,
+                "description": f"Recover an existing signed {SUMMARY_SERVICE_ID} result and receipt by payment ID.",
+                "annotations": {"readOnlyHint": True},
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {"payment_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
+                    "required": ["payment_id"],
+                    "additionalProperties": False,
+                },
+            }
+            lookup = {
+                "name": MCP_PAYMENT_ID_TOOL,
+                "description": "Look up the verified payment ID for the operator-selected summary purchase.",
+                "annotations": {"readOnlyHint": True},
+                "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+            }
+            return _mcp_result(request_id, {"tools": [tool, lookup]})
         tool = _mcp_tool_definition()
-        if developer_purchase is not None:
-            tool["name"] = "l28_purchase_developer_summary"
+        if developer_purchase is not None or preview_files is not None:
+            tool["name"] = tool_name
             tool["inputSchema"]["properties"]["service_id"]["const"] = SUMMARY_SERVICE_ID
-        return _mcp_result(request_id, {"tools": [tool]})
+        if preview_files is not None:
+            tool["description"] = "Inspect the enrolled provider's recorded signed text-summary offer."
+            tool["annotations"] = {"readOnlyHint": True}
+            del tool["inputSchema"]["properties"]["max_price_l28"]
+            del tool["inputSchema"]["properties"]["expected_quote_id"]
+        if service_quote is not None:
+            tool = _pending_quote_tools(multi_service=True)[0]
+            tool.update(name=MCP_SERVICE_QUOTE_TOOL, description="Obtain a signed quote for the selected service.")
+        tools = [] if two_purchases else [tool]
+        if pending_session is not None:
+            tools.extend(_pending_quote_tools(multi_service=pending_session.multi_service))
+        if discover_service is not None:
+            tools.append({
+                "name": discovery_name,
+                "description": "Inspect the enrolled provider's service catalog before requesting a quote.",
+                "annotations": {"readOnlyHint": True},
+                "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+            })
+        return _mcp_result(request_id, {"tools": tools})
 
     if method == "tools/call":
         if "id" not in message:
@@ -254,13 +557,53 @@ def handle_mcp_message(message: Any, *, developer_purchase=None) -> dict[str, An
         params = message.get("params")
         if not isinstance(params, dict):
             return _mcp_error(request_id, -32602, "params_invalid")
-        if params.get("name") != (MCP_TOOL_NAME if developer_purchase is None else "l28_purchase_developer_summary"):
+        lookup = recovery_files is not None and params.get("name") == MCP_PAYMENT_ID_TOOL
+        pending_call = pending_session is not None and params.get("name") in (
+            MCP_OBTAIN_TOOL, MCP_APPROVE_TOOL, MCP_RETRIEVE_TOOL, MCP_DECLINE_TOOL, MCP_SESSION_RESULT_TOOL
+        )
+        discovery_call = discover_service is not None and params.get("name") == discovery_name
+        if not lookup and not discovery_call and not pending_call and (two_purchases or params.get("name") != tool_name):
             return _mcp_error(request_id, -32602, "tool_unsupported")
         arguments = params.get("arguments")
         try:
-            result = (purchase_service(arguments) if developer_purchase is None else
-                      developer_purchase(_validate_purchase_payload(arguments, service_id=SUMMARY_SERVICE_ID)))
-        except ExternalAccessError as exc:
+            if discovery_call:
+                if params.get("arguments", {}) != {}:
+                    raise ExternalAccessError("request_fields_invalid")
+                result = discover_service()
+            elif service_quote is not None:
+                selected = arguments.get("service_id") if isinstance(arguments, dict) else None
+                if selected not in SERVICE_IDS:
+                    raise ExternalAccessError("service_id_invalid")
+                text = _validate_purchase_payload(arguments, service_id=selected)
+                result = service_quote(selected, text)
+            elif pending_call:
+                if params["name"] == MCP_RETRIEVE_TOOL and "arguments" not in params:
+                    arguments = {}
+                result = pending_session.call(params["name"], arguments)
+            elif recovery_files is not None:
+                result = _recover_for_mcp(params.get("arguments", {}), recovery_files, lookup_only=lookup)
+            elif preview_files is not None:
+                from coin.public_testnet_service_demo import PublicTestnetError, TransferDemoError, preview_signed_summary_quote
+
+                text = _validate_purchase_payload(arguments, service_id=SUMMARY_SERVICE_ID)
+                try:
+                    result = preview_signed_summary_quote(text, *preview_files)
+                except (PublicTestnetError, DemoError, TransferDemoError, OSError, KeyError, ValueError, TypeError, RecursionError) as exc:
+                    raise ExternalAccessError("quote_preview_rejected") from exc
+            else:
+                options = {}
+                if isinstance(arguments, dict):
+                    arguments = arguments.copy()
+                    if "expected_quote_id" in arguments:
+                        options["expected_quote_id"] = validate_expected_quote_id(arguments.pop("expected_quote_id"))
+                    if "max_price_l28" in arguments:
+                        options["max_price_l28"] = validate_max_price_l28(arguments.pop("max_price_l28"))
+                if developer_purchase is None:
+                    result = purchase_service(arguments, **options)
+                else:
+                    text = _validate_purchase_payload(arguments, service_id=SUMMARY_SERVICE_ID)
+                    result = developer_purchase(text, **options)
+        except (ExternalAccessError, DemoError) as exc:
             error_payload = {"ok": False, "error": exc.code}
             return _mcp_result(
                 request_id,
@@ -281,7 +624,7 @@ def handle_mcp_message(message: Any, *, developer_purchase=None) -> dict[str, An
                 "content": [
                     {
                         "type": "text",
-                        "text": _json_bytes(result, sort_keys=developer_purchase is None).decode("utf-8"),
+                        "text": _json_bytes(result, sort_keys=developer_purchase is None and recovery_files is None and service_quote is None and not two_purchases).decode("utf-8"),
                     }
                 ],
                 "structuredContent": result,
@@ -294,19 +637,28 @@ def handle_mcp_message(message: Any, *, developer_purchase=None) -> dict[str, An
     return _mcp_error(request_id, -32601, "method_not_found")
 
 
-def run_mcp_stdio_runtime(*, developer_purchase=None) -> int:
+def run_mcp_stdio_runtime(*, developer_purchase=None, recovery_files=None, preview_files=None, obtain_quote=None,
+                          discover_service=None, two_purchases=False, multi_service=False, service_quote=None, native_session=None) -> int:
+    from coin.public_testnet_service_demo import PublicTestnetError, _reject_duplicate_keys
+
+    pending_session = _PendingQuoteSession(obtain_quote, two_purchases=two_purchases, multi_service=multi_service) if obtain_quote is not None else None
     for raw_line in sys.stdin:
         line = raw_line.strip()
         if not line:
             continue
         try:
-            message = json.loads(line)
-        except json.JSONDecodeError:
+            message = json.loads(line, object_pairs_hook=_reject_duplicate_keys)
+        except (ValueError, PublicTestnetError):
             response = _mcp_error(None, -32700, "parse_error")
         else:
-            response = handle_mcp_message(message, developer_purchase=developer_purchase)
+            if native_session is not None:
+                response = native_session.message(message)
+            else:
+                response = handle_mcp_message(message, developer_purchase=developer_purchase,
+                                          recovery_files=recovery_files, preview_files=preview_files, pending_session=pending_session,
+                                          discover_service=discover_service, service_quote=service_quote)
         if response is not None:
-            sys.stdout.write(_json_bytes(response, sort_keys=developer_purchase is None).decode("utf-8") + "\n")
+            sys.stdout.write(_json_bytes(response, sort_keys=native_session is None and developer_purchase is None and recovery_files is None and service_quote is None and not two_purchases).decode("utf-8") + "\n")
             sys.stdout.flush()
     return 0
 
@@ -633,6 +985,70 @@ def execute_external_access_demo(input_text: str) -> dict[str, Any]:
     }
 
 
+def _run_two_purchase_fixture(directory: Path, *, multi_service=False) -> int:
+    """Serve MCP over stdio with a fresh disposable store and in-process provider."""
+    import time
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from coin import public_testnet_service_demo as public
+
+    directory.mkdir(mode=0o700, exist_ok=False)
+    payer = Ed25519PrivateKey.generate()
+    provider_key = Ed25519PrivateKey.generate()
+    payer_public = public._public_key_hex(payer)
+    provider_public = public._public_key_hex(provider_key)
+    context = public._digest({"profile": "l28-offline-two-purchase/v0.1",
+                              "payer": payer_public, "provider": provider_public})
+    provider = public._BetaProvider(directory / "provider", provider_key, [payer_public], context, initialize=True)
+    payer_identity = public.public_identity(payer_public)
+    services = (SUMMARY_SERVICE_ID, SERVICE_ID) if multi_service else (SUMMARY_SERVICE_ID,)
+    catalogs = {sid: public.build_service_discovery(provider.binding, service_id=sid, beta=True) for sid in services}
+
+    def discover():
+        entries = []
+        for sid, catalog in catalogs.items():
+            verified = public.validate_service_discovery(public._pilot_bytes(catalog), provider.binding,
+                                                         service_id=sid, beta=True)
+            entries.extend(verified["services"])
+        return {"provider_identity": provider.identity, "provider_public_key": provider_public,
+                "catalog": {**catalogs[SUMMARY_SERVICE_ID], "services": entries}}
+
+    def obtain(text, *, service_id=SUMMARY_SERVICE_ID):
+        nonlocal provider
+        index = provider.backend.store.snapshot()["state_version"]
+        if index not in (0, 1):
+            raise ExternalAccessError("purchase_session_consumed")
+        if service_id != (SERVICE_ID if multi_service and index == 1 else SUMMARY_SERVICE_ID):
+            raise ExternalAccessError("service_id_invalid")
+        if service_id != provider.service_id:
+            # Reopen the same committed ledger with the same provider and payer.
+            provider.close()
+            provider = public._BetaProvider(directory / "provider", provider_key, [payer_public], context,
+                                            initialize=False, service_id=service_id)
+        catalog = catalogs[service_id]
+        token = secrets.token_hex(32)
+
+        def exchange(method, path, body):
+            if (method, path) == ("GET", public.DISCOVERY_PATH):
+                reply = catalog
+            elif (method, path) == ("GET", public.HELLO_PATH):
+                reply = provider.open_session(token, payer_identity)
+            elif (method, path) == ("POST", public.SESSION_PATH) and provider.token == token:
+                reply = provider.handle_frame(body)
+            else:
+                raise ExternalAccessError("fixture_exchange_invalid")
+            return public._pilot_bytes(reply)
+
+        return public.run_requester(exchange, text, provider.binding, service_id=service_id, pending_service_id=service_id,
+            expected_provider_key=provider_public, payer_key=payer, beta=True,
+            recovery_record=directory / f"handoff-{index + 1}.json",
+            payment_nonce=public.PILOT_PURCHASE_NONCES[index], pending_deadline=time.monotonic() + 105)
+
+    try:
+        return run_mcp_stdio_runtime(obtain_quote=obtain, discover_service=discover, two_purchases=True, multi_service=multi_service)
+    finally:
+        provider.close()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="python -m coin.two_agent_service_external_access_demo",
@@ -640,33 +1056,69 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--runtime",
-        choices=("demo", "http", "mcp"),
+        choices=("demo", "http", "mcp", "mcp-recovery", "mcp-quote-preview", "mcp-two-purchase", "mcp-multi-service", "mcp-service-quotes"),
         default="demo",
     )
     parser.add_argument(
         "--input",
         default="L28 enables machine payments between autonomous systems.",
     )
+    parser.add_argument("--fixture-dir", type=Path, help="New offline store directory for two disposable purchases")
     parser.add_argument("--port", type=int, default=0)
+    parser.add_argument("--requester-record", type=Path, help="Saved requester handoff for MCP recovery")
+    parser.add_argument("--closed-provider-store", type=Path, help="Closed disposable provider store copy")
+    parser.add_argument("--beta-config", type=Path, help="Independently trusted public enrollment for recovery or quote preview")
+    parser.add_argument("--quote-request-frame", type=Path, help="Public HTTP service_request frame for offline preview")
+    parser.add_argument("--quote-response-frame", type=Path, help="Public HTTP service_quote frame for offline preview")
     parser.add_argument("--developer-endpoint")
     parser.add_argument("--expected-provider-key")
     parser.add_argument("--developer-client-cert")
     parser.add_argument("--developer-client-key")
     parser.add_argument("--developer-ca")
     parser.add_argument("--developer-beta-payer-key", type=Path)
+    parser.add_argument("--beta-recovery-record", type=Path, help="Exclusive pre-payment record for offline summary recovery")
     parser.add_argument("--developer-loopback-test", action="store_true")
     parser.add_argument("--developer-private-origin", help="Explicitly approved private HTTPS origin")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
 
+    if args.beta_recovery_record is not None and args.developer_beta_payer_key is None:
+        parser.error("--beta-recovery-record requires a disposable beta payer")
+
     developer_fields = (args.developer_endpoint, args.expected_provider_key,
                         args.developer_client_cert, args.developer_client_key)
-    if (any(developer_fields) or args.developer_loopback_test or args.developer_ca
-            or args.developer_private_origin is not None or args.developer_beta_payer_key is not None):
-        if args.runtime != "mcp" or not all(developer_fields):
+    developer_mode = (any(developer_fields) or args.developer_loopback_test or args.developer_ca
+                      or args.developer_private_origin is not None or args.developer_beta_payer_key is not None)
+    recovery_files = (args.requester_record, args.closed_provider_store, args.beta_config)
+    preview_frames = (args.quote_request_frame, args.quote_response_frame)
+    if args.runtime in ("mcp-two-purchase", "mcp-multi-service"):
+        if args.fixture_dir is None or developer_mode or any(recovery_files) or any(preview_frames):
+            parser.error(f"{args.runtime} requires a fresh fixture directory and excludes external configuration")
+        return _run_two_purchase_fixture(args.fixture_dir, multi_service=args.runtime == "mcp-multi-service")
+    if args.fixture_dir is not None:
+        parser.error("--fixture-dir requires mcp-two-purchase or mcp-multi-service")
+    if args.runtime == "mcp-quote-preview":
+        if (not all(preview_frames) or args.beta_config is None or developer_mode
+                or args.requester_record is not None or args.closed_provider_store is not None):
+            parser.error("mcp-quote-preview requires only the two quote frames and public beta enrollment")
+        return run_mcp_stdio_runtime(preview_files=(*preview_frames, args.beta_config))
+    if any(preview_frames):
+        parser.error("quote frames require --runtime mcp-quote-preview")
+    if args.runtime == "mcp-recovery":
+        if developer_mode or not all(recovery_files):
+            parser.error("mcp-recovery requires all three recovery paths and excludes purchase configuration")
+        return run_mcp_stdio_runtime(recovery_files=recovery_files)
+    if any(recovery_files):
+        parser.error("recovery paths require --runtime mcp-recovery")
+    quote_only = args.runtime == "mcp-service-quotes"
+    if quote_only and (not args.developer_loopback_test or not args.developer_ca or args.developer_private_origin
+                       or args.developer_beta_payer_key or args.beta_recovery_record):
+        parser.error("mcp-service-quotes requires loopback mTLS and excludes payer and remote settings")
+    if developer_mode or quote_only:
+        if args.runtime not in ("mcp", "mcp-service-quotes") or not all(developer_fields):
             parser.error("developer mode requires MCP, endpoint, provider pin and client certificate/key")
         if args.developer_loopback_test and args.developer_private_origin is not None:
             parser.error("private origin and loopback test are mutually exclusive")
-        from coin.public_testnet_service_demo import PublicTestnetError, purchase_developer_summary, load_beta_disposable_key
+        from coin.public_testnet_service_demo import PublicTestnetError, purchase_developer_summary, discover_developer_summary, load_beta_disposable_key
         from coin.limited_testnet_service_demo import LimitedTestnetError
 
         beta_payer = None
@@ -682,24 +1134,68 @@ def main(argv: list[str] | None = None) -> int:
         ctx.load_cert_chain(args.developer_client_cert, args.developer_client_key)
         consumed = False
 
-        def purchase(text: str) -> dict[str, Any]:
+        def checked_call(operation, *positional, **options):
+            try:
+                return operation(*positional, **options)
+            except (PublicTestnetError, LimitedTestnetError, DemoError, ValueError, OSError) as exc:
+                code = "developer_purchase_failed_stop"
+                if getattr(exc, "code", None) in ("purchase_budget_exceeded", "purchase_quote_id_mismatch",
+                                                  "quote_expired", "quote_expiry_invalid"):
+                    code = exc.code
+                elif beta_payer is not None and getattr(exc, "code", None) == "beta_balance_exhausted":
+                    code = "beta_balance_exhausted"
+                raise ExternalAccessError(code) from exc
+
+        if quote_only:
+            from coin.public_testnet_service_demo import quote_developer_service
+
+            def quote_service(selected, text):
+                nonlocal consumed
+                if consumed:
+                    raise ExternalAccessError("developer_attempt_consumed")
+                consumed = True
+                return checked_call(quote_developer_service, args.developer_endpoint, selected, text,
+                                    expected_provider_key=args.expected_provider_key, tls_context=ctx)
+
+            def discover_catalog():
+                return checked_call(discover_developer_summary, args.developer_endpoint,
+                                    expected_provider_key=args.expected_provider_key, tls_context=ctx,
+                                    loopback_test=True, both_services=True)
+
+            return run_mcp_stdio_runtime(service_quote=quote_service, discover_service=discover_catalog)
+
+        def purchase(text: str, *, max_price_l28: int | None = None,
+                     expected_quote_id: str | None = None, prepare_quote: bool = False):
             nonlocal consumed
             if consumed:
                 raise ExternalAccessError("developer_attempt_consumed")
             consumed = True
-            try:
-                return purchase_developer_summary(args.developer_endpoint, text,
-                    expected_provider_key=args.expected_provider_key, tls_context=ctx,
-                    loopback_test=args.developer_loopback_test,
-                    approved_private_origin=args.developer_private_origin,
-                    **({"beta_payer": beta_payer} if beta_payer is not None else {}))
-            except (PublicTestnetError, LimitedTestnetError, DemoError, ValueError, OSError) as exc:
-                code = "developer_purchase_failed_stop"
-                if beta_payer is not None and getattr(exc, "code", None) == "beta_balance_exhausted":
-                    code = "beta_balance_exhausted"
-                raise ExternalAccessError(code) from exc
+            return checked_call(purchase_developer_summary, args.developer_endpoint, text,
+                expected_provider_key=args.expected_provider_key, tls_context=ctx,
+                loopback_test=args.developer_loopback_test, approved_private_origin=args.developer_private_origin,
+                max_price_l28=max_price_l28, expected_quote_id=expected_quote_id, prepare_quote=prepare_quote,
+                **({"beta_payer": beta_payer} if beta_payer is not None else {}),
+                **({"recovery_record": args.beta_recovery_record} if args.beta_recovery_record else {}))
 
-        return run_mcp_stdio_runtime(developer_purchase=purchase)
+        def obtain_quote(text):
+            from coin.public_testnet_service_demo import PendingSummaryQuote
+
+            offer = purchase(text, prepare_quote=True)
+            return PendingSummaryQuote(
+                offer.terms,
+                lambda quote_id, limit: checked_call(offer.approve, quote_id, limit),
+                lambda: checked_call(offer.retrieve),
+            )
+
+        def discover_service():
+            try:
+                return discover_developer_summary(args.developer_endpoint, expected_provider_key=args.expected_provider_key,
+                    tls_context=ctx, loopback_test=args.developer_loopback_test,
+                    approved_private_origin=args.developer_private_origin, beta=beta_payer is not None)
+            except (PublicTestnetError, OSError) as exc:
+                raise ExternalAccessError("service_discovery_rejected") from exc
+
+        return run_mcp_stdio_runtime(developer_purchase=purchase, obtain_quote=obtain_quote, discover_service=discover_service)
 
     if args.runtime == "http":
         return run_http_runtime(args.port)

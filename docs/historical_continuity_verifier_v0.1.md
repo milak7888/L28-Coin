@@ -164,8 +164,8 @@ The manifest-only command and report contract above remain unchanged.
 
 ```sh
 python -B -m coin.historical_continuity_cli \
-  --raw-dag /Users/pjaydondup/Documents/L28-Coin/l28_genesis_ledger_old.jsonl \
-  --snapshot /Users/pjaydondup/Documents/L28-Coin/l28_ledger_20251225_201521.jsonl \
+  --raw-dag "$L28_ARCHIVE_DIR"/l28_genesis_ledger_old.jsonl \
+  --snapshot "$L28_ARCHIVE_DIR"/l28_ledger_20251225_201521.jsonl \
   --pretty
 ```
 
